@@ -1,0 +1,68 @@
+{
+ "source": "NPS Grand Canyon Backcountry Use Area Map (Mark Nebel, GRCA GIS, July 20 2017)",
+ "dpi": 300,
+ "tile": 512,
+ "levels": [
+  [
+   10200,
+   6600
+  ],
+  [
+   5100,
+   3300
+  ],
+  [
+   2550,
+   1650
+  ],
+  [
+   1275,
+   825
+  ]
+ ],
+ "page_w": 2448.0,
+ "page_h": 1584.0,
+ "bbox": [
+  36.00064,
+  1440.00271,
+  2412.04279,
+  36.02914
+ ],
+ "gpts": [
+  [
+   35.92576,
+   -112.86811
+  ],
+  [
+   36.49068,
+   -112.88159
+  ],
+  [
+   36.50348,
+   -111.69723
+  ],
+  [
+   35.9383,
+   -111.69223
+  ]
+ ],
+ "lpts": [
+  [
+   0.0,
+   1.0
+  ],
+  [
+   0.0,
+   0.0
+  ],
+  [
+   1.0,
+   0.0
+  ],
+  [
+   1.0,
+   1.0
+  ]
+ ],
+ "wkt": "PROJCS[\"NAD_1983_UTM_Zone_12N\",GEOGCS[\"GCS_North_American_1983\",DATUM[\"D_North_American_1983\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",500000.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",-111.0],PARAMETER[\"Scale_Factor\",0.9996],PARAMETER[\"Latitude_Of_Origin\",0.0],UNIT[\"Meter\",1.0]]"
+}

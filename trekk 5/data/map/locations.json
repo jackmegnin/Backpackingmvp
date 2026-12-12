@@ -1,0 +1,1718 @@
+{
+"AA9": {
+"how": "network coordinates",
+"lat": 36.774372,
+"lon": -111.658356,
+"name": "Badger",
+"snap_m": null,
+"source": null,
+"xy": [
+10394.3,
+-2201.6
+]
+},
+"AB0": {
+"how": "network coordinates",
+"lat": 36.739131,
+"lon": -111.69587,
+"name": "Soap Creek",
+"snap_m": null,
+"source": null,
+"xy": [
+10079.2,
+-1839.1
+]
+},
+"AB9": {
+"how": "network coordinates",
+"lat": 36.67383,
+"lon": -111.741187,
+"name": "Rider",
+"snap_m": null,
+"source": null,
+"xy": [
+9696.5,
+-1166.0
+]
+},
+"AC9": {
+"how": "network coordinates",
+"lat": 36.503238,
+"lon": -111.857993,
+"name": "South Canyon",
+"snap_m": 66,
+"source": null,
+"xy": [
+8706.7,
+591.7
+]
+},
+"AD9": {
+"how": "network coordinates",
+"lat": 36.36896,
+"lon": -111.88912,
+"name": "Saddle Canyon",
+"snap_m": null,
+"source": null,
+"xy": [
+8433.8,
+1979.1
+]
+},
+"AE9": {
+"how": "network coordinates",
+"lat": 36.289047,
+"lon": -111.918612,
+"name": "Nankoweap",
+"snap_m": null,
+"source": null,
+"xy": [
+8179.1,
+2803.9
+]
+},
+"AF9": {
+"how": "use-area coordinates",
+"lat": 36.194949,
+"lon": -111.882112,
+"name": "Chuar",
+"snap_m": null,
+"source": null,
+"xy": [
+8476.1,
+3780.7
+]
+},
+"AG9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.142273,
+"lon": -111.907953,
+"name": "Unkar",
+"snap_m": 2571,
+"source": null,
+"xy": [
+8254.2,
+4323.9
+]
+},
+"AH9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.043101,
+"lon": -111.938344,
+"name": "Vishnu",
+"snap_m": 2973,
+"source": null,
+"xy": [
+7989.1,
+5347.9
+]
+},
+"AJ9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.11478,
+"lon": -112.011116,
+"name": "Cheyava",
+"snap_m": 1421,
+"source": null,
+"xy": [
+7385.1,
+4599.9
+]
+},
+"AK9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.11478,
+"lon": -112.011116,
+"name": "Clear Creek",
+"snap_m": 23,
+"source": null,
+"xy": [
+7385.1,
+4599.9
+]
+},
+"AM9": {
+"how": "network coordinates",
+"lat": 36.395292,
+"lon": -112.475251,
+"name": "Surprise Valley",
+"snap_m": 60,
+"source": null,
+"xy": [
+3531.4,
+1646.5
+]
+},
+"AN9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.443315,
+"lon": -112.486839,
+"name": "Indian Hollow",
+"snap_m": 140,
+"source": null,
+"xy": [
+3442.0,
+1148.0
+]
+},
+"AP9": {
+"how": "use-area coordinates",
+"lat": 36.145417,
+"lon": -112.121146,
+"name": "Phantom Creek",
+"snap_m": null,
+"source": null,
+"xy": [
+6464.7,
+4272.7
+]
+},
+"AQ9": {
+"how": "use-area coordinates",
+"lat": 36.169822,
+"lon": -112.204102,
+"name": "Trinity Creek",
+"snap_m": null,
+"source": null,
+"xy": [
+5771.4,
+4011.8
+]
+},
+"AR9": {
+"how": "use-area coordinates",
+"lat": 36.237435,
+"lon": -112.282077,
+"name": "Scorpion Ridge",
+"snap_m": null,
+"source": null,
+"xy": [
+5126.3,
+3303.5
+]
+},
+"AS9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.272548,
+"lon": -112.327654,
+"name": "North Bass",
+"snap_m": 129,
+"source": null,
+"xy": [
+4749.1,
+2935.0
+]
+},
+"AT9": {
+"how": "network coordinates",
+"lat": 36.299235,
+"lon": -112.389534,
+"name": "Powell Plateau",
+"snap_m": null,
+"source": null,
+"xy": [
+4234.4,
+2651.5
+]
+},
+"AU9": {
+"how": "use-area coordinates",
+"lat": 36.290069,
+"lon": -112.472736,
+"name": "Blacktail Canyon",
+"snap_m": null,
+"source": null,
+"xy": [
+3535.8,
+2736.0
+]
+},
+"AV9": {
+"how": "use-area coordinates",
+"lat": 36.39452,
+"lon": -112.417853,
+"name": "Tapeats Amph",
+"snap_m": null,
+"source": null,
+"xy": [
+4011.6,
+1661.7
+]
+},
+"AW7": {
+"how": "network coordinates",
+"lat": 36.390699,
+"lon": -112.452742,
+"name": "Upper Tapeats",
+"snap_m": 1,
+"source": null,
+"xy": [
+3719.0,
+1696.9
+]
+},
+"AW8": {
+"how": "network coordinates",
+"lat": 36.371128,
+"lon": -112.469173,
+"name": "Lower Tapeats",
+"snap_m": 7,
+"source": null,
+"xy": [
+3578.4,
+1897.4
+]
+},
+"AX7": {
+"how": "network coordinates",
+"lat": 36.395515,
+"lon": -112.505261,
+"name": "Deer Creek",
+"snap_m": 5,
+"source": null,
+"xy": [
+3280.2,
+1640.4
+]
+},
+"AY9": {
+"how": "network coordinates",
+"lat": 36.420642,
+"lon": -112.459578,
+"name": "Esplanade",
+"snap_m": 180,
+"source": null,
+"xy": [
+3666.5,
+1386.1
+]
+},
+"AZ9": {
+"how": "use-area coordinates",
+"lat": 36.428807,
+"lon": -112.551214,
+"name": "Fishtail",
+"snap_m": null,
+"source": null,
+"xy": [
+2901.2,
+1289.7
+]
+},
+"BA9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.139172,
+"lon": -111.81513,
+"name": "Palisades",
+"snap_m": 79,
+"source": null,
+"xy": [
+9033.2,
+4362.9
+]
+},
+"BB9": {
+"how": "network coordinates",
+"lat": 36.074021,
+"lon": -111.823556,
+"name": "Tanner",
+"snap_m": 489,
+"source": null,
+"xy": [
+8956.7,
+5036.6
+]
+},
+"BC9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.055011,
+"lon": -111.884105,
+"name": "Cardenas",
+"snap_m": 236,
+"source": null,
+"xy": [
+8446.2,
+5228.9
+]
+},
+"BD9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.034641,
+"lon": -111.9204,
+"name": "Red Canyon",
+"snap_m": 883,
+"source": null,
+"xy": [
+8139.1,
+5436.9
+]
+},
+"BE9": {
+"how": "network coordinates",
+"lat": 36.030843,
+"lon": -111.95548,
+"name": "Hance Creek",
+"snap_m": 259,
+"source": null,
+"xy": [
+7843.8,
+5473.4
+]
+},
+"BF5": {
+"how": "network coordinates",
+"lat": 36.020069,
+"lon": -111.974703,
+"name": "Horseshoe Mesa",
+"snap_m": 86,
+"source": null,
+"xy": [
+7681.1,
+5583.3
+]
+},
+"BG9": {
+"how": "network coordinates",
+"lat": 36.024769,
+"lon": -111.987143,
+"name": "Cottonwood Creek (accessed from Grandview Trail)",
+"snap_m": 10,
+"source": null,
+"xy": [
+7577.0,
+5533.6
+]
+},
+"BH9": {
+"how": "network coordinates",
+"lat": 36.036332,
+"lon": -112.0221,
+"name": "Grapevine",
+"snap_m": 2,
+"source": null,
+"xy": [
+7284.4,
+5410.9
+]
+},
+"BJ9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.082705,
+"lon": -112.055697,
+"name": "Cremation",
+"snap_m": 870,
+"source": null,
+"xy": [
+7007.1,
+4927.9
+]
+},
+"BL4": {
+"how": "network coordinates",
+"lat": 36.084877,
+"lon": -112.143857,
+"name": "Horn Creek",
+"snap_m": 5,
+"source": null,
+"xy": [
+6266.7,
+4897.1
+]
+},
+"BL5": {
+"how": "network coordinates",
+"lat": 36.084248,
+"lon": -112.162083,
+"name": "Salt Creek",
+"snap_m": 63,
+"source": null,
+"xy": [
+6113.5,
+4901.8
+]
+},
+"BL6": {
+"how": "network coordinates",
+"lat": 36.088813,
+"lon": -112.178187,
+"name": "Cedar Springs",
+"snap_m": 7,
+"source": null,
+"xy": [
+5978.8,
+4852.9
+]
+},
+"BL7": {
+"how": "network coordinates",
+"lat": 36.0826,
+"lon": -112.186544,
+"name": "Monument Creek",
+"snap_m": 7,
+"source": null,
+"xy": [
+5907.8,
+4916.3
+]
+},
+"BL8": {
+"how": "network coordinates",
+"lat": 36.09758,
+"lon": -112.18161,
+"name": "Granite Rapids",
+"snap_m": 150,
+"source": null,
+"xy": [
+5951.1,
+4761.8
+]
+},
+"BM7": {
+"how": "network coordinates",
+"lat": 36.082186,
+"lon": -112.212717,
+"name": "Hermit Creek",
+"snap_m": 21,
+"source": null,
+"xy": [
+5687.8,
+4917.9
+]
+},
+"BM8": {
+"how": "network coordinates",
+"lat": 36.099355,
+"lon": -112.209177,
+"name": "Hermit Rapids",
+"snap_m": 40,
+"source": null,
+"xy": [
+5719.8,
+4740.6
+]
+},
+"BN9": {
+"how": "network coordinates",
+"lat": 36.106188,
+"lon": -112.219917,
+"name": "Boucher",
+"snap_m": null,
+"source": null,
+"xy": [
+5630.4,
+4668.7
+]
+},
+"BO9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.135674,
+"lon": -112.299142,
+"name": "Slate",
+"snap_m": 885,
+"source": null,
+"xy": [
+4969.1,
+4354.9
+]
+},
+"BP9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.178356,
+"lon": -112.327492,
+"name": "Ruby",
+"snap_m": 349,
+"source": null,
+"xy": [
+4737.1,
+3909.9
+]
+},
+"BQ9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.204703,
+"lon": -112.372877,
+"name": "South Bass",
+"snap_m": 403,
+"source": null,
+"xy": [
+4360.1,
+3631.9
+]
+},
+"BR9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.214216,
+"lon": -112.418704,
+"name": "Garnet",
+"snap_m": 1302,
+"source": null,
+"xy": [
+3977.1,
+3527.9
+]
+},
+"BS9": {
+"how": "use-area coordinates",
+"lat": 36.292405,
+"lon": -112.530156,
+"name": "Fossil",
+"snap_m": null,
+"source": null,
+"xy": [
+3055.0,
+2704.4
+]
+},
+"BT9": {
+"how": "use-area coordinates",
+"lat": 36.330359,
+"lon": -112.646622,
+"name": "Olo",
+"snap_m": null,
+"source": null,
+"xy": [
+2085.7,
+2295.5
+]
+},
+"BU9": {
+"how": "use-area coordinates",
+"lat": 36.269803,
+"lon": -112.81579,
+"name": "National",
+"snap_m": null,
+"source": null,
+"xy": [
+657.0,
+2897.0
+]
+},
+"CBG": {
+"how": "network coordinates",
+"lat": 36.101282,
+"lon": -112.095894,
+"name": "Bright Angel Campground",
+"snap_m": 5,
+"source": null,
+"xy": [
+6671.6,
+4731.9
+]
+},
+"CCG": {
+"how": "network coordinates",
+"lat": 36.170559,
+"lon": -112.040147,
+"name": "Cottonwood Campground",
+"snap_m": 7,
+"source": null,
+"xy": [
+7147.5,
+4020.0
+]
+},
+"CIG": {
+"how": "network coordinates",
+"lat": 36.077034,
+"lon": -112.129107,
+"name": "Havasupai Gardens Campground",
+"snap_m": 6,
+"source": null,
+"xy": [
+6389.7,
+4979.7
+]
+},
+"LA9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.428681,
+"lon": -112.630967,
+"name": "Kanab Creek",
+"snap_m": 351,
+"source": null,
+"xy": [
+2234.0,
+1280.0
+]
+},
+"LB9": {
+"how": "use-area coordinates",
+"lat": 36.302173,
+"lon": -112.803211,
+"name": "Boysag",
+"snap_m": null,
+"source": null,
+"xy": [
+768.7,
+2563.9
+]
+},
+"LC9": {
+"how": "use-area coordinates",
+"lat": 36.251615,
+"lon": -112.96141,
+"name": "The Dome",
+"snap_m": null,
+"source": null,
+"xy": [
+-567.5,
+3061.4
+]
+},
+"LE9": {
+"how": "use-area coordinates",
+"lat": 36.093499,
+"lon": -112.34098,
+"name": "Parashant",
+"snap_m": null,
+"source": null,
+"xy": [
+4611.8,
+4786.7
+]
+},
+"LF9": {
+"how": "use-area coordinates",
+"lat": 35.887755,
+"lon": -113.357273,
+"name": "Trail Canyon",
+"snap_m": null,
+"source": null,
+"xy": [
+-3978.1,
+6754.2
+]
+},
+"LG9": {
+"how": "use-area coordinates",
+"lat": 35.784827,
+"lon": -113.422386,
+"name": "Diamond Creek",
+"snap_m": null,
+"source": null,
+"xy": [
+-4553.0,
+7806.3
+]
+},
+"LH9": {
+"how": "use-area coordinates",
+"lat": 35.84401,
+"lon": -113.517672,
+"name": "Separation",
+"snap_m": null,
+"source": null,
+"xy": [
+-5341.0,
+7173.3
+]
+},
+"LI9": {
+"how": "use-area coordinates",
+"lat": 36.151065,
+"lon": -113.201139,
+"name": "Whitmore",
+"snap_m": null,
+"source": null,
+"xy": [
+-2601.2,
+4059.1
+]
+},
+"LJ9": {
+"how": "use-area coordinates",
+"lat": 35.926781,
+"lon": -113.608835,
+"name": "Surprise",
+"snap_m": null,
+"source": null,
+"xy": [
+-6086.6,
+6296.3
+]
+},
+"LK9": {
+"how": "use-area coordinates",
+"lat": 36.026688,
+"lon": -113.702943,
+"name": "Burnt Point",
+"snap_m": null,
+"source": null,
+"xy": [
+-6850.3,
+5240.4
+]
+},
+"LL9": {
+"how": "use-area coordinates",
+"lat": 36.098523,
+"lon": -113.818953,
+"name": "Snap Point",
+"snap_m": null,
+"source": null,
+"xy": [
+-7804.4,
+4469.0
+]
+},
+"LM9": {
+"how": "use-area coordinates",
+"lat": 36.061499,
+"lon": -113.939399,
+"name": "Grand Wash Cliffs",
+"snap_m": null,
+"source": null,
+"xy": [
+-8828.1,
+4822.3
+]
+},
+"NA0": {
+"how": "use area: nearest point on its trail",
+"lat": 36.203741,
+"lon": -111.967199,
+"name": "Walhalla Plateau",
+"snap_m": 663,
+"source": null,
+"xy": [
+7763.1,
+3682.9
+]
+},
+"NA1": {
+"how": "network coordinates",
+"lat": 36.142536,
+"lon": -111.908478,
+"name": "Cape Final",
+"snap_m": 7,
+"source": null,
+"xy": [
+8249.8,
+4321.2
+]
+},
+"NB9": {
+"how": "use-area coordinates",
+"lat": 36.293929,
+"lon": -112.042727,
+"name": "Thompson Canyon",
+"snap_m": null,
+"source": null,
+"xy": [
+7139.6,
+2742.9
+]
+},
+"NC9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.247254,
+"lon": -112.020573,
+"name": "Ken Patrick",
+"snap_m": 1117,
+"source": null,
+"xy": [
+7320.1,
+3228.0
+]
+},
+"NCG": {
+"how": "network coordinates",
+"lat": 36.170559,
+"lon": -112.040147,
+"name": "(when N.Rim Closed) North Rim Campground",
+"snap_m": 7,
+"source": null,
+"xy": [
+7147.5,
+4020.0
+]
+},
+"ND9": {
+"how": "use-area coordinates",
+"lat": 36.287075,
+"lon": -112.146156,
+"name": "Robbers Roost",
+"snap_m": null,
+"source": null,
+"xy": [
+6272.1,
+2804.0
+]
+},
+"NF9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.183975,
+"lon": -112.086372,
+"name": "Widforss",
+"snap_m": 2,
+"source": null,
+"xy": [
+6761.1,
+3876.9
+]
+},
+"NG9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.207463,
+"lon": -112.116738,
+"name": "Outlet",
+"snap_m": 728,
+"source": null,
+"xy": [
+6509.1,
+3630.9
+]
+},
+"NH1": {
+"how": "network coordinates",
+"lat": 36.202215,
+"lon": -112.248507,
+"name": "Point Sublime",
+"snap_m": null,
+"source": null,
+"xy": [
+5403.1,
+3671.8
+]
+},
+"NJ0": {
+"how": "use-area coordinates",
+"lat": 36.332727,
+"lon": -112.218827,
+"name": "Swamp Ridge",
+"snap_m": null,
+"source": null,
+"xy": [
+5669.1,
+2324.1
+]
+},
+"NJ1": {
+"how": "network coordinates",
+"lat": 36.354675,
+"lon": -112.354942,
+"name": "Fire Point",
+"snap_m": null,
+"source": null,
+"xy": [
+4532.3,
+2081.7
+]
+},
+"NJ2": {
+"how": "network coordinates",
+"lat": 36.335794,
+"lon": -112.349978,
+"name": "Swamp Point",
+"snap_m": 41,
+"source": null,
+"xy": [
+4571.1,
+2277.7
+]
+},
+"NK9": {
+"how": "use-area coordinates",
+"lat": 36.382894,
+"lon": -112.811961,
+"name": "Kanab Point",
+"snap_m": null,
+"source": null,
+"xy": [
+711.1,
+1726.9
+]
+},
+"NL9": {
+"how": "use-area coordinates",
+"lat": 36.342072,
+"lon": -112.966738,
+"name": "Tuckup Point",
+"snap_m": null,
+"source": null,
+"xy": [
+-593.1,
+2124.1
+]
+},
+"NM9": {
+"how": "use-area coordinates",
+"lat": 36.274982,
+"lon": -113.150151,
+"name": "Toroweap Valley",
+"snap_m": null,
+"source": null,
+"xy": [
+-2144.7,
+2785.9
+]
+},
+"NN9": {
+"how": "use-area coordinates",
+"lat": 36.223661,
+"lon": -113.044948,
+"name": "Lava",
+"snap_m": null,
+"source": null,
+"xy": [
+-1274.0,
+3336.3
+]
+},
+"NRH": {
+"how": "network coordinates",
+"lat": 36.220675,
+"lon": -112.05537,
+"name": "North Rim Horsecamp",
+"snap_m": 249,
+"source": null,
+"xy": [
+7025.4,
+3499.9
+]
+},
+"NRR": {
+"how": "network coordinates",
+"lat": 36.272525,
+"lon": -112.065952,
+"name": "North Rim Roads (when N.Rim Closed)",
+"snap_m": null,
+"source": null,
+"xy": [
+6942.5,
+2962.3
+]
+},
+"SA9": {
+"how": "network coordinates",
+"lat": 36.13392,
+"lon": -111.773975,
+"name": "Cape Solitude",
+"snap_m": 379,
+"source": null,
+"xy": [
+9378.2,
+4420.1
+]
+},
+"SB9": {
+"how": "use area: nearest point on its trail",
+"lat": 36.048367,
+"lon": -111.798131,
+"name": "Cedar Mountain",
+"snap_m": 873,
+"source": null,
+"xy": [
+9168.2,
+5303.9
+]
+},
+"SC9": {
+"how": "network coordinates",
+"lat": 36.083188,
+"lon": -112.285251,
+"name": "Eremita Mesa",
+"snap_m": null,
+"source": null,
+"xy": [
+5078.5,
+4899.7
+]
+},
+"SE0": {
+"how": "use-area coordinates",
+"lat": 36.147731,
+"lon": -112.377015,
+"name": "Pasture Wash",
+"snap_m": null,
+"source": null,
+"xy": [
+4317.0,
+4221.1
+]
+},
+"SE1": {
+"how": "network coordinates",
+"lat": 36.170516,
+"lon": -112.351852,
+"name": "Signal Hill",
+"snap_m": null,
+"source": null,
+"xy": [
+4531.5,
+3988.2
+]
+},
+"SE2": {
+"how": "network coordinates",
+"lat": 36.177466,
+"lon": -112.349281,
+"name": "Ruby Point",
+"snap_m": null,
+"source": null,
+"xy": [
+4554.1,
+3916.6
+]
+},
+"SE3": {
+"how": "network coordinates",
+"lat": 36.183791,
+"lon": -112.376806,
+"name": "South Bass Trailhead",
+"snap_m": 0,
+"source": null,
+"xy": [
+4324.1,
+3847.9
+]
+},
+"SF9": {
+"how": "network coordinates",
+"lat": 36.386803,
+"lon": -111.849081,
+"name": "Eminence Break",
+"snap_m": null,
+"source": null,
+"xy": [
+8770.6,
+1797.5
+]
+},
+"SG9": {
+"how": "use-area coordinates",
+"lat": 36.572073,
+"lon": -111.802301,
+"name": "Shinumo Wash",
+"snap_m": null,
+"source": null,
+"xy": [
+9178.1,
+-116.8
+]
+},
+"SH9": {
+"how": "network coordinates",
+"lat": 36.728892,
+"lon": -111.693939,
+"name": "Saltwater Wash",
+"snap_m": null,
+"source": null,
+"xy": [
+10094.5,
+-1733.0
+]
+},
+"SI9": {
+"how": "network coordinates",
+"lat": 36.771766,
+"lon": -111.655883,
+"name": "Jackass",
+"snap_m": null,
+"source": null,
+"xy": [
+10414.7,
+-2174.5
+]
+},
+"TCG": {
+"how": "network coordinates",
+"lat": 36.26143,
+"lon": -113.07126,
+"name": "Tuweep Campground",
+"snap_m": null,
+"source": null,
+"xy": [
+-1486.4,
+2940.7
+]
+},
+"TH-BA": {
+"how": "trail end at the road nearest the published position (84 m away), on the trail to CIG (2.7 mi along the map's line vs 4.8 mi published)",
+"lat": 36.057061,
+"lon": -112.144355,
+"name": "Bright Angel Trailhead",
+"snap_m": 0,
+"source": "Approximate published position of the Bright Angel Trailhead (Grand Canyon Village); exact point = NPS map trail end",
+"xy": [
+6259.1,
+5184.9
+]
+},
+"TH-CF": {
+"how": "trail end at the road nearest the published position (3273 m away), on the trail to NA1 (2.0 mi along the map's line vs 2.1 mi published)",
+"lat": 36.146122,
+"lon": -111.935162,
+"name": "Cape Final trailhead parking",
+"snap_m": 0,
+"source": "Approximate (Cape Royal Road); exact point = map trail end matched to NPS mileage",
+"xy": [
+8026.1,
+4281.9
+]
+},
+"TH-DV": {
+"how": "published position (no trail end matched)",
+"lat": 36.0441,
+"lon": -111.8262,
+"name": "Desert View Watchtower (Cape Solitude access)",
+"snap_m": 19,
+"source": "Approximate published position of the Desert View Watchtower",
+"xy": [
+8931.9,
+5346.1
+]
+},
+"TH-ER": {
+"how": "Read off the NPS map: rim end of the Waldron Trail at Rowe Well Road access",
+"lat": 36.037388,
+"lon": -112.218193,
+"name": "Eremita Mesa parking (Rowe Well Rd / Waldron access)",
+"snap_m": 12,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+5636.0,
+5381.0
+]
+},
+"TH-GV": {
+"how": "trail end at the road nearest the published position (20 m away), on the trail to BF5 (2.6 mi along the map's line vs 3.0 mi published)",
+"lat": 35.998847,
+"lon": -111.987281,
+"name": "Grandview Trailhead",
+"snap_m": 0,
+"source": "Approximate published position of Grandview Point; exact point = NPS map trail end",
+"xy": [
+7573.1,
+5801.9
+]
+},
+"TH-HER": {
+"how": "Read off the NPS map: where the Hermit Trail leaves the end of Hermit Road (Hermits Rest)",
+"lat": 36.06035,
+"lon": -112.211884,
+"name": "Hermit Trailhead",
+"snap_m": 45,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+5692.0,
+5144.0
+]
+},
+"TH-IH": {
+"how": "trail end at the road nearest the published position (495 m away), on the trail to TH-MP (8.2 mi along the map's line vs 8.9 mi published)",
+"lat": 36.458852,
+"lon": -112.487853,
+"name": "Indian Hollow (Thunder River Trailhead)",
+"snap_m": 0,
+"source": "USDA Forest Service: Indian Hollow Campground 36.46223 -112.48418 (trailhead just beyond the campground); exact point = NPS map trail end",
+"xy": [
+3436.0,
+987.0
+]
+},
+"TH-MP": {
+"how": "trail end at the road nearest the published position (65 m away), on the trail to TH-IH (5.8 mi along the map's line vs 8.9 mi published)",
+"lat": 36.434735,
+"lon": -112.430001,
+"name": "Monument Point (Bill Hall Trailhead)",
+"snap_m": 0,
+"source": "Wikipedia Bill Hall Trail (36.43461 N 112.42933 W) / Trailforks trailhead 36.43472 -112.42987; exact point = map trail end",
+"xy": [
+3916.1,
+1244.0
+]
+},
+"TH-NAN-N": {
+"how": "Approximate: the Kaibab NF Saddle Mountain trail runs past the map's edge toward House Rock Valley",
+"lat": 36.434961,
+"lon": -112.033084,
+"name": "Nankoweap north access (Hwy 89A / BLM 8910)",
+"snap_m": 22,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+7236.0,
+1284.0
+]
+},
+"TH-NAN-W": {
+"how": "Read off the NPS map: end of the Saddle Mountain road where the Nankoweap Trail begins",
+"lat": 36.303841,
+"lon": -112.000796,
+"name": "Nankoweap west access (Hwy 67 / FR 610)",
+"snap_m": null,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+7492.0,
+2644.0
+]
+},
+"TH-NH": {
+"how": "Read off the NPS map: where the New Hance Trail meets Desert View Drive",
+"lat": 35.99554,
+"lon": -111.940411,
+"name": "New Hance Trailhead (Hwy 64)",
+"snap_m": 46,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+7967.0,
+5840.0
+]
+},
+"TH-NK": {
+"how": "trail end at the road nearest the published position (12 m away), on the trail to CCG (5.1 mi along the map's line vs 6.8 mi published)",
+"lat": 36.216898,
+"lon": -112.056662,
+"name": "North Kaibab Trailhead",
+"snap_m": 0,
+"source": "Approximate published position of the North Kaibab Trailhead; exact point = NPS map trail end",
+"xy": [
+7014.1,
+3538.9
+]
+},
+"TH-RID": {
+"how": "published position (no trail end matched)",
+"lat": 36.62,
+"lon": -111.73,
+"name": "Rider Canyon trailhead",
+"snap_m": null,
+"source": "Approximate (Rider Canyon; north of the NPS map's edge)",
+"xy": [
+9785.5,
+-608.1
+]
+},
+"TH-SB": {
+"how": "trail end at the road nearest the published position (22 m away), on the trail to BQ9-BC (2.3 mi along the map's line vs 5.7 mi published)",
+"lat": 36.183702,
+"lon": -112.375967,
+"name": "South Bass Trailhead",
+"snap_m": 0,
+"source": "AroundUs South Bass Trail position; exact point = NPS map trail end matched to NPS mileage",
+"xy": [
+4331.1,
+3848.9
+]
+},
+"TH-SC": {
+"how": "Read off the NPS map: rim end of the South Canyon route at the road",
+"lat": 36.472735,
+"lon": -111.927364,
+"name": "South Canyon trailhead",
+"snap_m": 12,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+8124.0,
+902.0
+]
+},
+"TH-SK": {
+"how": "trail end at the road nearest the published position (6 m away), on the trail to CBG (5.7 mi along the map's line vs 7.0 mi published)",
+"lat": 36.052986,
+"lon": -112.083735,
+"name": "South Kaibab Trailhead",
+"snap_m": 0,
+"source": "Approximate published position of the South Kaibab Trailhead (Yaki Point road); exact point = NPS map trail end",
+"xy": [
+6768.1,
+5232.9
+]
+},
+"TH-SOAP": {
+"how": "published position (no trail end matched)",
+"lat": 36.7,
+"lon": -111.74,
+"name": "Soap Creek trailhead",
+"snap_m": null,
+"source": "Approximate (Soap Creek; north of the NPS map's edge)",
+"xy": [
+9708.4,
+-1436.8
+]
+},
+"TH-SOW": {
+"how": "Approximate: where the Kanab Canyon trail leaves the park toward Sowats Point",
+"lat": 36.486509,
+"lon": -112.626442,
+"name": "Sowats Point (Kanab Creek trailhead)",
+"snap_m": 11,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+2282.0,
+682.0
+]
+},
+"TH-SWP": {
+"how": "trail end at the road nearest the published position (336 m away), on the trail to AS9-SC (7.2 mi along the map's line vs 10.3 mi published)",
+"lat": 36.335754,
+"lon": -112.351532,
+"name": "Swamp Point (North Bass Trailhead)",
+"snap_m": 0,
+"source": "Wikipedia North Bass Trail (Swamp Point 36.336 N 112.348 W); exact point = NPS map trail end",
+"xy": [
+4558.1,
+2278.0
+]
+},
+"TH-TAN": {
+"how": "trail end at the road nearest the published position (165 m away), on the trail to BB9 (5.1 mi along the map's line vs 9.0 mi published)",
+"lat": 36.033805,
+"lon": -111.850323,
+"name": "Tanner Trailhead (Lipan Point)",
+"snap_m": 0,
+"source": "Wikipedia Tanner Trail (Lipan Point 36.04 N 111.85 W) + NPS: trailhead just east of the Lipan Point road; exact point = NPS map trail end",
+"xy": [
+8728.2,
+5450.9
+]
+},
+"WP-15MRH": {
+"how": "on the trail 1.5 of 4.8 mi from TH-BA to CIG (NPS segment miles)",
+"lat": 36.062026,
+"lon": -112.140375,
+"name": "Mile-and-a-Half Resthouse",
+"snap_m": 1,
+"source": null,
+"xy": [
+6293.2,
+5133.9
+]
+},
+"WP-3MRH": {
+"how": "on the trail 3.0 of 4.8 mi from TH-BA to CIG (NPS segment miles)",
+"lat": 36.067153,
+"lon": -112.1351,
+"name": "Three-Mile Resthouse",
+"snap_m": 5,
+"source": null,
+"xy": [
+6338.1,
+5081.4
+]
+},
+"WP-75S": {
+"how": "on the trail 1.6 of 9.0 mi from TH-TAN to BB9 (NPS segment miles)",
+"lat": 36.042526,
+"lon": -111.846374,
+"name": "East end of 75-Mile Saddle",
+"snap_m": 0,
+"source": null,
+"xy": [
+8762.2,
+5360.9
+]
+},
+"WP-BREEZY": {
+"how": "on the trail 5.5 of 7.0 mi from TH-HER to WP-HTJ (NPS segment miles)",
+"lat": 36.080235,
+"lon": -112.202332,
+"name": "Breezy Point",
+"snap_m": 4,
+"source": null,
+"xy": [
+5774.8,
+4939.2
+]
+},
+"WP-BRW": {
+"how": "on the trail 7.6 of 14.6 mi from TH-HER to BO9-SL (NPS segment miles)",
+"lat": 36.126693,
+"lon": -112.23945,
+"name": "Top of Redwall (Boucher Trail)",
+"snap_m": 5,
+"source": null,
+"xy": [
+5469.1,
+4454.4
+]
+},
+"WP-BTJ": {
+"how": "on the trail 2.7 of 14.6 mi from TH-HER to BO9-SL (NPS segment miles)",
+"lat": 36.072634,
+"lon": -112.224865,
+"name": "Boucher Trail Junction",
+"snap_m": 6,
+"source": null,
+"xy": [
+5584.5,
+5015.5
+]
+},
+"WP-BTTJ": {
+"how": "on the trail 8.9 of 14.6 mi from TH-HER to BO9-SL (NPS segment miles)",
+"lat": 36.125401,
+"lon": -112.256047,
+"name": "Tonto junction (Boucher Trail)",
+"snap_m": 35,
+"source": null,
+"xy": [
+5329.5,
+4466.0
+]
+},
+"WP-CCJ": {
+"how": "on the trail 1.7 of 2.4 mi from AK9-SW to CBG (NPS segment miles)",
+"lat": 36.107605,
+"lon": -112.069684,
+"name": "Clear Creek Trail Junction",
+"snap_m": 3,
+"source": null,
+"xy": [
+6892.4,
+4668.9
+]
+},
+"WP-CEDAR": {
+"how": "on the trail 1.5 of 4.4 mi from TH-SK to WP-TIPOFF (NPS segment miles)",
+"lat": 36.070072,
+"lon": -112.089164,
+"name": "Cedar Ridge",
+"snap_m": 5,
+"source": null,
+"xy": [
+6724.5,
+5055.6
+]
+},
+"WP-COCO": {
+"how": "on the trail 1.1 of 3.0 mi from TH-GV to BF5 (NPS segment miles)",
+"lat": 36.001132,
+"lon": -111.979581,
+"name": "Coconino Saddle",
+"snap_m": 0,
+"source": null,
+"xy": [
+7638.1,
+5778.9
+]
+},
+"WP-ESP": {
+"how": "on the trail 4.3 of 5.7 mi from BQ9-BC to TH-SB (NPS segment miles)",
+"lat": 36.185839,
+"lon": -112.37082,
+"name": "Esplanade Trail Junction (South Bass)",
+"snap_m": 8,
+"source": null,
+"xy": [
+4374.6,
+3827.4
+]
+},
+"WP-HTJ": {
+"how": "on the trail 2.3 of 3.5 mi from BL7 to BM7 (NPS segment miles)",
+"lat": 36.088803,
+"lon": -112.202566,
+"name": "Tonto Trail Junction (Hermit Trail)",
+"snap_m": 5,
+"source": null,
+"xy": [
+5774.0,
+4850.5
+]
+},
+"WP-MANZ": {
+"how": "on the trail 5.4 of 6.8 mi from TH-NK to CCG (NPS segment miles)",
+"lat": 36.182474,
+"lon": -112.034629,
+"name": "Manzanita Rest Area",
+"snap_m": 3,
+"source": null,
+"xy": [
+7195.1,
+3897.2
+]
+},
+"WP-MUAVN": {
+"how": "on the trail 1.0 of 10.3 mi from TH-SWP to AS9-SC (NPS segment miles)",
+"lat": 36.332287,
+"lon": -112.350612,
+"name": "Muav Saddle",
+"snap_m": 2,
+"source": null,
+"xy": [
+4565.3,
+2314.0
+]
+},
+"WP-NANTH": {
+"how": "Read off the NPS map: junction of the Nankoweap Trail and the Saddle Mountain (Kaibab NF) trail",
+"lat": 36.311385,
+"lon": -111.964484,
+"name": "Nankoweap Trailhead (park boundary)",
+"snap_m": 96,
+"source": "NPS Backcountry Use Area Map",
+"xy": [
+7797.0,
+2569.0
+]
+},
+"WP-NBRW": {
+"how": "on the trail 4.5 of 10.3 mi from TH-SWP to AS9-SC (NPS segment miles)",
+"lat": 36.306513,
+"lon": -112.352008,
+"name": "Top of Redwall descent (North Bass)",
+"snap_m": 22,
+"source": null,
+"xy": [
+4549.9,
+2580.6
+]
+},
+"WP-NHRW": {
+"how": "on the trail 3.0 of 4.9 mi from TH-NH to BD9-BED (NPS segment miles)",
+"lat": 36.0194,
+"lon": -111.930866,
+"name": "Redwall descent (New Hance)",
+"snap_m": 22,
+"source": null,
+"xy": [
+8049.6,
+5593.8
+]
+},
+"WP-RCO": {
+"how": "on the trail 2.0 of 4.9 mi from TH-NH to BD9-BED (NPS segment miles)",
+"lat": 36.010976,
+"lon": -111.930233,
+"name": "Red Canyon Overlook",
+"snap_m": 2,
+"source": null,
+"xy": [
+8054.1,
+5681.1
+]
+},
+"WP-ROAR": {
+"how": "on the trail 4.7 of 6.8 mi from TH-NK to CCG (NPS segment miles)",
+"lat": 36.18679,
+"lon": -112.032203,
+"name": "Roaring Springs",
+"snap_m": 9,
+"source": null,
+"xy": [
+7216.0,
+3852.7
+]
+},
+"WP-RRH": {
+"how": "on the trail 1.8 of 5.0 mi from CBG to CIG (NPS segment miles)",
+"lat": 36.098672,
+"lon": -112.111148,
+"name": "River Resthouse",
+"snap_m": 5,
+"source": null,
+"xy": [
+6543.1,
+4757.5
+]
+},
+"WP-SKEL": {
+"how": "on the trail 3.0 of 4.4 mi from TH-SK to WP-TIPOFF (NPS segment miles)",
+"lat": 36.084514,
+"lon": -112.085846,
+"name": "Skeleton Point",
+"snap_m": 6,
+"source": null,
+"xy": [
+6754.0,
+4906.4
+]
+},
+"WP-SMS": {
+"how": "on the trail 2.2 of 7.0 mi from TH-HER to WP-HTJ (NPS segment miles)",
+"lat": 36.060969,
+"lon": -112.221234,
+"name": "Santa Maria Spring",
+"snap_m": 10,
+"source": null,
+"xy": [
+5613.5,
+5136.6
+]
+},
+"WP-SUPAI": {
+"how": "on the trail 1.7 of 6.8 mi from TH-NK to CCG (NPS segment miles)",
+"lat": 36.207628,
+"lon": -112.046781,
+"name": "Supai Tunnel",
+"snap_m": 2,
+"source": null,
+"xy": [
+7096.0,
+3635.8
+]
+},
+"WP-TIPOFF": {
+"how": "on the trail 2.6 of 4.7 mi from CBG to BJ9-CR (NPS segment miles)",
+"lat": 36.091243,
+"lon": -112.078223,
+"name": "The Tipoff (Tonto junction, South Kaibab)",
+"snap_m": 34,
+"source": null,
+"xy": [
+6818.8,
+4837.5
+]
+},
+"WP-TMUAV": {
+"how": "on the trail 5.2 of 9.0 mi from TH-TAN to BB9 (NPS segment miles)",
+"lat": 36.059208,
+"lon": -111.835344,
+"name": "Muav Limestone saddle (Tanner Trail)",
+"snap_m": 3,
+"source": null,
+"xy": [
+8856.3,
+5189.1
+]
+},
+"WP-TRW": {
+"how": "on the trail 4.0 of 9.0 mi from TH-TAN to BB9 (NPS segment miles)",
+"lat": 36.055235,
+"lon": -111.843285,
+"name": "Top of Redwall (Tanner Trail)",
+"snap_m": 12,
+"source": null,
+"xy": [
+8789.3,
+5229.6
+]
+},
+"WP-TSAD": {
+"how": "on the trail 4.5 of 9.0 mi from TH-TAN to BB9 (NPS segment miles)",
+"lat": 36.056158,
+"lon": -111.838903,
+"name": "Saddle with established campsites (Tanner Trail)",
+"snap_m": 5,
+"source": null,
+"xy": [
+8826.2,
+5220.4
+]
+},
+"WP-TTAP": {
+"how": "on the trail 5.8 of 9.0 mi from TH-TAN to BB9 (NPS segment miles)",
+"lat": 36.062066,
+"lon": -111.833773,
+"name": "Campsites above Tapeats Break (Tanner Trail)",
+"snap_m": 14,
+"source": null,
+"xy": [
+8869.8,
+5159.6
+]
+},
+"WP-YUMA": {
+"how": "on the trail 5.2 of 14.6 mi from TH-HER to BO9-SL (NPS segment miles)",
+"lat": 36.096134,
+"lon": -112.235993,
+"name": "Yuma Point",
+"snap_m": 2,
+"source": null,
+"xy": [
+5494.1,
+4771.1
+]
+}
+}

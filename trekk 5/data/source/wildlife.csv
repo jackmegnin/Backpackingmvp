@@ -1,0 +1,8 @@
+kind,name,text,source
+# Animals and food storage for the park (Grand Canyon). kind: animal | storage (value: bring | not_needed | dont)
+animal,Deer mice,Overrun popular camps and chew into packs,NPS Backcountry Food Storage
+animal,Ravens,Open packs and zippers,NPS Backcountry Food Storage
+animal,Rock squirrels,The park's top cause of animal bites,NPS Backcountry Food Storage
+storage:bring,Animal-proof bag or box,"Keep food, trash and anything scented in it",NPS Backcountry Food Storage
+storage:not_needed,Bear canister,Not required here (works too but heavy),NPS Backcountry Food Storage
+storage:dont,Hanging food,"Mice, ringtails and ravens still reach it, and it damages trees",NPS Backcountry Food Storage

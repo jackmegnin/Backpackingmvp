@@ -1,0 +1,21 @@
+id,lat,lon,search_m,source
+TH-BA,36.0576,-112.1437,2500,Approximate published position of the Bright Angel Trailhead (Grand Canyon Village); exact point = NPS map trail end
+TH-SK,36.0530,-112.0838,2500,Approximate published position of the South Kaibab Trailhead (Yaki Point road); exact point = NPS map trail end
+TH-HER,36.0601,-112.2112,2500,Approximate published position of the Hermit Trailhead (west of Hermits Rest); exact point = NPS map trail end
+TH-GV,35.9988,-111.9875,2500,Approximate published position of Grandview Point; exact point = NPS map trail end
+TH-NK,36.2170,-112.0567,3000,Approximate published position of the North Kaibab Trailhead; exact point = NPS map trail end
+TH-TAN,36.0333,-111.8486,3000,Wikipedia Tanner Trail (Lipan Point 36.04 N 111.85 W) + NPS: trailhead just east of the Lipan Point road; exact point = NPS map trail end
+TH-NH,36.0150,-111.9380,4000,Grand Canyon Trust / NPS: about 1 mile west of Moran Point on Desert View Drive; exact point = NPS map trail end
+TH-SB,36.1839,-112.3760,6000,AroundUs South Bass Trail position; exact point = NPS map trail end matched to NPS mileage
+TH-SWP,36.3360,-112.3478,4000,Wikipedia North Bass Trail (Swamp Point 36.336 N 112.348 W); exact point = NPS map trail end
+TH-MP,36.4346,-112.4293,4000,Wikipedia Bill Hall Trail (36.43461 N 112.42933 W) / Trailforks trailhead 36.43472 -112.42987; exact point = map trail end
+TH-IH,36.4622,-112.4842,2500,USDA Forest Service: Indian Hollow Campground 36.46223 -112.48418 (trailhead just beyond the campground); exact point = NPS map trail end
+TH-NAN-W,36.3300,-112.0100,9000,Approximate (Saddle Mountain / FR 610 access); exact point = map trail end matched to NPS mileage
+TH-NAN-N,36.4100,-111.9400,9000,Approximate (House Rock Valley access); exact point = map trail end matched to NPS mileage
+TH-DV,36.0441,-111.8262,1500,Approximate published position of the Desert View Watchtower
+TH-CF,36.1630,-111.9650,7000,Approximate (Cape Royal Road); exact point = map trail end matched to NPS mileage
+TH-RID,36.6200,-111.7300,9000,Approximate (Rider Canyon; north of the NPS map's edge)
+TH-SOAP,36.7000,-111.7400,9000,Approximate (Soap Creek; north of the NPS map's edge)
+TH-SC,36.4450,-111.8700,9000,Approximate (South Canyon via House Rock Valley); exact point = map trail end matched to NPS mileage
+TH-SOW,36.3800,-112.6400,9000,Approximate (Sowats Point); exact point = map trail end matched to NPS mileage
+TH-ER,36.0420,-112.2450,5000,Approximate (Eremita Mesa / Waldron Trail access near Horsethief Tank); exact point = map trail end matched to NPS mileage

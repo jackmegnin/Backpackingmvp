@@ -1,0 +1,38 @@
+# Fly.io alternative to Render (about the same price). Before the first deploy:
+#   fly launch --no-deploy --copy-config        (pick a unique app name; say no to databases)
+#   fly volumes create trekk_data --size 1      (same region as the app)
+#   fly secrets set TREKK_BASE_URL=https://<app>.fly.dev TREKK_CONTACT_EMAIL=... RESEND_API_KEY=... ...
+#   fly deploy
+app = "trekk"
+primary_region = "lax"
+
+[build]
+
+[env]
+  TREKK_STATE_DIR = "/var/data"
+  TREKK_SCRAPE_INTERVAL_MIN = "30"
+  TREKK_HOT_INTERVAL_MIN = "5"
+  TREKK_SCRAPE_ON_START = "true"
+  PORT = "8000"
+
+[mounts]
+  source = "trekk_data"
+  destination = "/var/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"     # the scraper and alerts run inside the app: it must never sleep
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "60s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

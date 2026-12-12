@@ -1,0 +1,88 @@
+{
+ "payload": {
+  "bools": {
+   "2026-12-01": false,
+   "2026-12-02": true,
+   "2026-12-15": true,
+   "2026-12-19": false,
+   "2026-12-31": true
+  },
+  "quota_type_maps": {
+   "ConstantQuotaUsageDaily": {
+    "2026-12-01": {
+     "total": 3,
+     "remaining": 0,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-02": {
+     "total": 3,
+     "remaining": 2,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-15": {
+     "total": 3,
+     "remaining": 3,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-19": {
+     "total": 3,
+     "remaining": 0,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-31": {
+     "total": 3,
+     "remaining": 3,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    }
+   },
+   "QuotaUsageByMemberDaily": {
+    "2026-12-01": {
+     "total": 18,
+     "remaining": 15,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-02": {
+     "total": 18,
+     "remaining": 14,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-15": {
+     "total": 18,
+     "remaining": 18,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-19": {
+     "total": 18,
+     "remaining": 8,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    },
+    "2026-12-31": {
+     "total": 18,
+     "remaining": 18,
+     "show_walkup": false,
+     "is_hidden": false,
+     "season_type": "Low"
+    }
+   }
+  },
+  "rules": []
+ }
+}

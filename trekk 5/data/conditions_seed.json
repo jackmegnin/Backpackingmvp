@@ -1,0 +1,141 @@
+{
+ "note": "Seed only: the NPS Key Hiking Messages page (last updated November 13, 2026) as read on 2026-11-18. TREKK replaces this with the live page on its first conditions check.",
+ "checked_at": "2026-11-18T09:00:00-07:00",
+ "seeded": true,
+ "sources": {
+  "nps_key_messages": {
+   "ok": true,
+   "at": "2026-11-18T09:00:00-07:00",
+   "error": null,
+   "page_date": "2026-11-13",
+   "items": 24
+  }
+ },
+ "raw": {
+  "nps_key_messages": {
+   "items": [
+    [
+     "Trail and Bridge Status",
+     "open",
+     "Bright Angel Trail, Bright Angel Trailhead to River Resthouse: open. Trail delays of 30-45 minutes may occur just above 3-Mile Resthouse beginning Nov. 18 during rock fall mitigation work."
+    ],
+    [
+     "Trail and Bridge Status",
+     "open",
+     "Plateau Point Trail to Plateau Point: open."
+    ],
+    [
+     "Trail and Bridge Status",
+     "open",
+     "River Trail between River Resthouse and South Kaibab Trail: open."
+    ],
+    [
+     "Trail and Bridge Status",
+     "open",
+     "South Kaibab Trail, trailhead to Black Bridge: open."
+    ],
+    [
+     "Trail and Bridge Status",
+     "open",
+     "Tonto Trail between Tip-Off and Havasupai Gardens: open."
+    ],
+    [
+     "Trail and Bridge Status",
+     "closed",
+     "Black Bridge and Silver Bridge over the Colorado River: closed due to flash flood hazards."
+    ],
+    [
+     "Trail and Bridge Status",
+     "closed",
+     "Bright Angel Trail between Mile-and-a-Half Resthouse and Havasupai Gardens: closed to stock use while trail damage is repaired."
+    ],
+    [
+     "Campground and Area Closures",
+     "",
+     "Phantom Ranch, including Bright Angel Campground, Phantom Ranch Canteen, and Phantom Ranch cabins: entirely closed due to flash flood hazards, with no estimated reopening."
+    ],
+    [
+     "Campground and Area Closures",
+     "",
+     "North Kaibab Trail, from the trailhead to Phantom Ranch, including Cottonwood Campground: entirely closed due to flash flooding in Bright Angel Canyon on 8/29, with no estimated reopening."
+    ],
+    [
+     "Campground and Area Closures",
+     "",
+     "Boat Beach: closed to all activities except emergencies and brief scouting of a new rapid at the mouth of Bright Angel Creek."
+    ],
+    [
+     "Water Station Status",
+     "on",
+     "Bright Angel Trailhead: potable drinking water available from a large black tank next to the restrooms."
+    ],
+    [
+     "Water Station Status",
+     "on",
+     "South Kaibab Trailhead: potable drinking water available from a large black tank next to the restrooms."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "North Rim: all water off."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "North Kaibab Trailhead: water off."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Supai Tunnel: water off, and inaccessible due to the North Kaibab Trail closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Manzanita Day Use Area: water off, and inaccessible due to the North Kaibab Trail closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Cottonwood Campground and Day Use Area: water off, and inaccessible due to the North Kaibab Trail closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Phantom Ranch Canteen: water off, and inaccessible due to the Phantom Ranch closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Bright Angel Campground: water off, and inaccessible due to the Phantom Ranch closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Phantom Delta Restroom: water off, and inaccessible due to the Phantom Ranch closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Phantom Boat Beach: water off, and inaccessible due to the Phantom Ranch closure."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Havasupai Gardens (formerly Indian Garden): water off to conserve water."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Bright Angel Trail, Three-Mile Resthouse: water off to conserve water."
+    ],
+    [
+     "Water Station Status",
+     "off",
+     "Bright Angel Trail, Mile-and-a-Half Resthouse: water off to conserve water."
+    ]
+   ],
+   "page_date": "2026-11-13"
+  }
+ }
+}

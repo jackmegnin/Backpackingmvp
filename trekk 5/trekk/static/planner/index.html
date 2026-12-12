@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TREKK trip map</title>
+<meta name="claude:search" content="A full-screen Grand Canyon backpacking trip planner map. Pick a start and finish trailhead, click campsites for each night, compare other ways between stops, and see miles and climb per day. Works like a trail-planning app over topo, satellite or park base maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+/* VOICE: a field map you plan on; calm, precise, nothing between you and the canyon until you ask for it.
+   IDEA: a ranger's topo sheet with a route strip clipped across the top.
+   PICTURE: the whole canyon in relief, edge to edge; your route drawn day by day in colour, other ways in grey.
+   COLOUR and TYPE: map paper, forest green, ink, one ochre highlight; Archivo for names and numbers, Inter for the rest.
+   LAYOUT: map fills the screen; the route strip across the top guides each step; search and trip ideas tuck into the left edge. */
+:root{color-scheme:light;--bg:#F4F1E8;--card:#FFFFFF;--sunk:#F2EEE6;--ink:#1D241B;--ink2:#5E5A52;--ink3:#8F897F;--line:#E6E0D5;--forest:#2F5E1D;--forest2:#E8EEDC;--ochre:#C27A35;--warn:#9C3B1B;--warnbg:#F9E3D9;--amber:#B26A00;--amberbg:#FBEFD9;--alt:#7E857A;--sh:0 4px 18px rgba(30,24,14,.16),0 1px 3px rgba(30,24,14,.10)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#E7E1D5;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(47,94,29,.35)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#map{position:fixed;inset:0;background:#F4F1E8}
+.leaflet-container{font-family:Inter,system-ui,sans-serif;background:#F4F1E8;cursor:grab}
+.leaflet-dragging .leaflet-container{cursor:grabbing}
+.leaflet-interactive.rl{cursor:pointer}
+.mk{background:none;border:none}
+.mk .lbl{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font:700 12.5px Inter,sans-serif;color:#1D241B;pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.mk .lbl.left{left:auto;right:calc(100% + 6px)}
+.mk .lbl.up{left:50%;top:auto;bottom:calc(100% + 3px);transform:translateX(-50%)}
+.mk .lbl.down{left:50%;top:calc(100% + 3px);transform:translateX(-50%)}
+.mk .lbl.big{font:800 14px Archivo,Inter,sans-serif}
+.mk .lbl.small{font:600 11.5px Inter,sans-serif;color:#3D4A36}
+.th{width:100%;height:100%;border-radius:6px;background:#fff;border:2.6px solid #1D241B;box-shadow:0 1px 3px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:800 12px Archivo,sans-serif;color:#1D241B;transition:transform .12s}
+.th.start{background:var(--forest);border-color:#fff;color:#fff;box-shadow:0 0 0 2px var(--forest),0 2px 6px rgba(0,0,0,.35)}
+.th.end{background:#1D241B;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #1D241B,0 2px 6px rgba(0,0,0,.35)}
+.th.dim{opacity:.55;transform:scale(.8)}
+.mk:hover .th,.mk:hover .cp{transform:scale(1.18)}
+.cp{display:block;width:100%;height:100%;border-radius:50%;background:var(--av,#2E9E44);border:2.2px solid #fff;box-shadow:0 0 0 1px rgba(29,36,27,.45),0 1px 3px rgba(0,0,0,.3);transition:transform .12s}
+.cp.on{box-shadow:0 0 0 2.2px #1D241B,0 1px 3px rgba(0,0,0,.35)}
+.halo{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(194,122,53,.3);pointer-events:none}
+.pin{position:relative;width:34px;height:42px}
+.pin svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.pin b{position:absolute;left:0;right:0;top:6px;text-align:center;font:800 13px Archivo,sans-serif;color:#fff}
+.pin i{position:absolute;right:-7px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#1D241B;color:#fff;font:800 10.5px Archivo,sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;border:1.6px solid #fff}
+/* route bubbles, Google-maps style: one per way between two stops */
+.bub{background:none;border:none}
+.bub div{position:absolute;left:0;top:0;transform:translate(-50%,-100%) translateY(-8px);display:flex;flex-direction:column;align-items:center;padding:5px 10px;border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.28);white-space:nowrap;cursor:pointer;line-height:1.15}
+.bub div::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub b{font:800 14px Archivo,sans-serif}
+.bub span{font:600 11px Inter,sans-serif;color:var(--ink2)}
+.bub.sel div{background:var(--c);color:#fff}
+.bub.sel div::after{border-top-color:var(--c)}
+.bub.sel span{color:rgba(255,255,255,.85)}
+.bub:hover div{box-shadow:0 0 0 2px var(--ink),0 2px 8px rgba(0,0,0,.28)}
+.leaflet-control-zoom{border:none!important;box-shadow:var(--sh)!important;border-radius:14px!important;overflow:hidden;margin:0 16px 64px 0!important}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;font:600 20px Inter,sans-serif!important;color:var(--ink)!important;background:var(--card)!important;border-color:var(--line)!important}
+</style>
+<div id="map" role="application" aria-label="Map of the Grand Canyon: trailheads and campsites"></div>
+
+<style>
+/* left edge: search, then trip ideas; both tuck away to a button */
+.rb{width:48px;height:48px;border:none;border-radius:16px;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.rb:hover{background:var(--sunk)}
+.xb{flex:none;width:34px;height:34px;border:none;border-radius:17px;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3)}
+.xb:hover{background:var(--sunk);color:var(--ink)}
+#search{position:fixed;left:16px;top:16px;z-index:1200;width:48px;height:48px;border-radius:16px;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;transition:width .18s ease}
+#search #sbtn{box-shadow:none;flex:none;background:none}
+#search input:focus-visible{box-shadow:none}
+#search input{display:none;flex:1 1 auto;height:46px;border:none;outline:none;background:none;font-size:15px}
+#search .xb{display:none;margin-right:7px}
+#search.open{width:340px}
+#search.open input,#search.open .xb{display:inline-flex}
+#sres{position:absolute;left:0;right:0;top:56px;display:none;padding:6px;border-radius:16px;background:var(--card);box-shadow:var(--sh);max-height:min(460px,calc(100vh - 100px));overflow-y:auto}
+#search.open #sres.has{display:block}
+.rcap{padding:6px 10px 4px;font:700 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.res{display:flex;width:100%;align-items:center;gap:12px;padding:8px 10px;border:none;border-radius:10px;background:none;text-align:left}
+.res.sel,.res:hover{background:var(--sunk)}
+.res .ic{width:20px;flex:none;display:flex;justify-content:center}
+.res .t{flex:1 1 auto;display:flex;flex-direction:column}
+.res .t b{font:600 14px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .t span{font:500 12px Inter,sans-serif;color:var(--ink2)}
+.res.dis .t b{color:var(--ink3)}
+.res mark{background:none;color:var(--forest);font-weight:800}
+.sq{display:inline-block;width:15px;height:15px;border-radius:4px;border:2.4px solid var(--ink);background:#fff}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--av,#2E9E44);box-shadow:0 0 0 1px rgba(29,36,27,.45)}
+
+/* trip ideas: a button that opens a panel beside it; the button stays lit while the panel is open */
+#tripsBtn{position:fixed;left:16px;top:76px;z-index:1150;height:60px;flex-direction:column;gap:2px;font:700 10.5px Inter,sans-serif}
+#tripsBtn[aria-expanded=true]{background:var(--forest);color:#fff}
+#trips{position:fixed;left:76px;top:76px;width:400px;max-width:calc(100vw - 92px);max-height:calc(100vh - 92px);z-index:1150;display:none;flex-direction:column;background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+#trips.open{display:flex}
+#trips::before{content:"";position:absolute;left:-7px;top:22px;border:7px solid transparent;border-right-color:var(--card);border-left:0}
+.trh{display:flex;align-items:flex-start;gap:8px;padding:16px 10px 4px 20px}
+.trh h2{flex:1 1 auto;font-size:20px;line-height:1.2}
+.trh h2 small{display:block;margin-top:3px;font:500 13px/1.35 Inter,sans-serif;color:var(--ink2)}
+.flt{flex:none;max-height:62vh;overflow-y:auto;padding:8px 16px 12px;border-bottom:1px solid var(--line)}
+.flt:empty{display:none}
+.fbar{display:flex;align-items:center;gap:10px}
+.fbtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 11px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:700 13px Inter,sans-serif;color:var(--ink)}
+.fbtn:hover{border-color:var(--ink3)}
+.fbtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fbtn .n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--forest);color:#fff;font:800 11px/18px Inter,sans-serif;text-align:center}
+.fbtn[aria-expanded=true] .n{background:#fff;color:var(--ink)}
+.fbtn .cv{transition:transform .15s}
+.fbtn[aria-expanded=true] .cv{transform:rotate(180deg)}
+.fbar .cnt{flex:1 1 auto;text-align:right;font:600 12.5px Inter,sans-serif;color:var(--ink2)}
+.fbar .clr{border:none;background:none;padding:0;font:700 12.5px Inter,sans-serif;color:var(--forest);text-decoration:underline}
+.fpanel{margin-top:12px;display:flex;flex-direction:column;gap:14px}
+.fg h4{margin:0 0 7px;font:700 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.fg .fr{display:flex;flex-wrap:wrap;gap:6px}
+.fg .hint{margin:6px 0 0;font:500 11.5px/1.35 Inter,sans-serif;color:var(--ink3)}
+.fc{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font:600 13px Inter,sans-serif;color:var(--ink2)}
+.fc:hover{border-color:var(--ink3)}
+.fc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tg{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:none;background:none;text-align:left;font:600 13.5px Inter,sans-serif;color:var(--ink)}
+.tg span{flex:1 1 auto}
+.tg small{display:block;font:500 11.5px/1.35 Inter,sans-serif;color:var(--ink3)}
+.tg i{flex:none;position:relative;width:38px;height:22px;border-radius:11px;background:var(--line);transition:background .15s}
+.tg i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.tg[aria-pressed=true] i{background:var(--forest)}
+.tg[aria-pressed=true] i::after{left:19px}
+.fdone{height:40px;border:none;border-radius:12px;background:var(--forest);color:#fff;font:700 13.5px Inter,sans-serif}
+.fdone:hover{filter:brightness(1.08)}
+#ideas{flex:1 1 auto;overflow-y:auto}
+.tgrid{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px}
+.tc{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.tc:hover,.tc:focus-visible{border-color:var(--ink3);box-shadow:0 3px 12px rgba(30,24,14,.12)}
+.tc svg{display:block;width:100%;height:auto;aspect-ratio:320/120;background:#EEE9DE}
+.tc b{padding:11px 14px 0;font:700 16px/1.3 Inter,sans-serif}
+.tc .meta{padding:3px 14px 0;font:600 13px Inter,sans-serif;color:var(--ink2)}
+.tc .tags{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px 13px}
+.tc .tags em{font:600 11.5px Inter,sans-serif;font-style:normal;padding:3px 8px;border-radius:8px;background:var(--sunk);color:var(--ink2)}
+.tc .cur{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:var(--forest);color:#fff;font:700 11px Inter,sans-serif;font-style:normal}
+.td{padding:2px 18px 18px}
+.back{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 4px;margin:0 0 6px -4px;border:none;border-radius:15px;background:none;font:700 12.5px Inter,sans-serif;color:var(--ink2)}
+.back:hover{background:var(--sunk);color:var(--ink)}
+.td h3{font-size:18px;line-height:1.25}
+.tstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+.tstat span{display:flex;flex-direction:column;padding:7px 8px;border-radius:10px;background:var(--sunk);font:600 11px Inter,sans-serif;color:var(--ink2)}
+.tstat b{font:800 15px Archivo,sans-serif;color:var(--ink)}
+.stops{list-style:none;margin:0 0 12px;padding:0 0 0 2px}
+.stops li{position:relative;display:flex;align-items:center;gap:10px;padding:3px 0;font:600 13px Inter,sans-serif}
+.stops li i{flex:none;width:20px;height:20px;border-radius:10px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 10.5px Archivo,sans-serif;font-style:normal}
+.stops li span{flex:1 1 auto}
+.stops li small{font:600 11.5px Inter,sans-serif;color:var(--ink3)}
+.empty{padding:20px 10px;font:500 13px Inter,sans-serif;color:var(--ink2);text-align:center}
+.empty button{border:none;background:none;padding:0;color:var(--forest);font-weight:700;text-decoration:underline}
+</style>
+<div id="search" role="search">
+  <button id="sbtn" class="rb" type="button" aria-label="Search trailheads and campsites" title="Search  ( / )"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <input id="sq" type="text" placeholder="Search trailheads and campsites" autocomplete="off" spellcheck="false" aria-label="Search trailheads and campsites" aria-controls="sres">
+  <button id="sclose" class="xb" type="button" aria-label="Close search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="sres" role="listbox" aria-label="Search results"></div>
+</div>
+<button id="tripsBtn" class="rb" type="button" aria-expanded="false" aria-controls="trips" title="Recommended trips"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>Trips</span></button>
+<section id="trips" aria-label="Recommended trips">
+  <div class="trh"><h2>Recommended trips<small>Hand-picked Grand Canyon backpacking routes, ready to plan.</small></h2><button id="tripsClose" class="xb" type="button" aria-label="Close recommended trips" title="Close (Esc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="flt" id="flt"></div>
+  <div id="ideas"></div>
+</section>
+
+<style>
+/* the route strip: always there, it is the guide */
+#top{position:fixed;top:16px;left:80px;right:16px;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:left .18s ease}
+#top>*{pointer-events:auto}
+#bar{display:flex;align-items:center;max-width:100%;padding:7px;border-radius:22px;background:var(--card);box-shadow:var(--sh)}
+#chips{display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px;scroll-behavior:smooth}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 13px 0 8px;border-radius:21px;background:var(--sunk);font:600 13.5px Inter,sans-serif;border:1.5px solid transparent;white-space:nowrap;cursor:pointer}
+.chip:hover{border-color:var(--line)}
+.chip .n{flex:none;width:24px;height:24px;border-radius:12px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 11.5px Archivo,sans-serif}
+.chip .lb{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#bar.l1 .chip .lb{max-width:116px}
+#bar.l2 .chip.night .lb{max-width:70px}
+#bar.l2 .leg{min-width:66px;padding:0 5px;margin:0 1px}
+#bar.l3 .chip.night .lb{display:none}
+#bar.l3 .chip.night{padding:0 7px}
+#bar.l3 .chip .lb{max-width:90px}
+#bar.l4 .leg{min-width:58px}
+#bar.l4 .chip .lb{max-width:70px}
+.chip .n.x{border:none;padding:0;position:relative}
+.chip .n .xi{display:none}
+.chip:hover .n.x,.chip .n.x:focus-visible{background:#1D241B!important}
+.chip:hover .n.x .num,.chip .n.x:focus-visible .num{display:none}
+.chip:hover .n.x .xi,.chip .n.x:focus-visible .xi{display:inline-flex}
+.chip.ph{background:none;border:1.5px dashed #C9C2B5;color:var(--ink3);padding-right:14px;cursor:default}
+.chip.ph .n{background:none;border:1.6px dashed currentColor;color:inherit}
+.chip.ph.on{border:1.5px solid var(--forest);background:var(--forest2);color:var(--ink);cursor:pointer;animation:pulse 2s ease-out infinite}
+.chip.ph.on .n{background:var(--forest);border:none;color:#fff}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,94,29,.4)}70%{box-shadow:0 0 0 9px rgba(47,94,29,0)}100%{box-shadow:0 0 0 0 rgba(47,94,29,0)}}
+.chip.drag{opacity:.4}
+.chip.over{border-color:var(--forest)}
+.leg{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:74px;height:46px;padding:0 8px;margin:0 2px;border:none;border-radius:12px;background:none}
+.leg:hover,.leg.hi{background:var(--sunk)}
+.leg b{display:inline-flex;align-items:center;gap:3px;font:800 13px/1 Archivo,sans-serif;white-space:nowrap}
+.leg b svg{color:var(--ink3)}
+.leg small{font:600 10.5px/1 Inter,sans-serif;color:var(--ink2);white-space:nowrap}
+.leg .ln{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:var(--c)}
+.leg .ln::after{content:"";position:absolute;right:-1px;top:-3px;border:4.5px solid transparent;border-left:6px solid var(--c);border-right:0}
+.leg.rest .ln{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}
+.leg.warn b{color:var(--warn)}
+.leg.todo b,.leg.todo small{color:var(--ink3)}
+.leg.todo .ln{height:0;background:none;border-top:3px dotted var(--c)}
+.leg.todo .ln::after{top:-6px}
+.leg.back::before{content:"";position:absolute;right:4px;top:5px;width:7px;height:7px;border-radius:4px;background:#E3A008;box-shadow:0 0 0 1.5px #fff}
+.leg.plain{min-width:30px;cursor:default;padding:0 4px}
+.leg.plain:hover{background:none}
+.leg.plain .ln{height:0;border-top:2px dashed #C9C2B5;background:none}
+.leg.plain .ln::after{display:none}
+#sum{flex:none;display:none;align-items:center;gap:2px;margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}
+#sum.on{display:flex}
+.tot{display:flex;flex-direction:column;padding-right:6px;line-height:1.15}
+.tot b{font:800 15px Archivo,sans-serif;white-space:nowrap}
+.tot span{font:600 11.5px Inter,sans-serif;color:var(--ink2);white-space:nowrap}
+.ib{flex:none;width:40px;height:40px;border:none;border-radius:13px;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+.ib:hover{background:var(--sunk);color:var(--ink)}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:var(--forest2);color:var(--forest)}
+#guide{display:none;align-items:center;gap:14px;max-width:100%;padding:9px 10px 9px 14px;border-radius:16px;background:rgba(29,36,27,.9);color:#fff;box-shadow:var(--sh)}
+#guide.on{display:flex}
+.dots{flex:none;display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.28)}
+.dots i.done{background:#9CC489}
+.dots i.cur{width:22px;background:#fff}
+.gt{display:flex;flex-direction:column;line-height:1.3}
+.gt b{font:700 14px Inter,sans-serif}
+.gt span{font:500 12.5px Inter,sans-serif;color:rgba(255,255,255,.78)}
+.gl{flex:none;height:32px;padding:0 12px;border:none;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:700 12.5px Inter,sans-serif}
+.gl:hover{background:rgba(255,255,255,.24)}
+.gx{flex:none;width:30px;height:30px;margin-left:-6px;border:none;border-radius:15px;background:none;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7)}
+.gx:hover{background:rgba(255,255,255,.14);color:#fff}
+#bar{position:relative;z-index:2}
+#guide.ask{position:relative;z-index:1;margin-top:-22px;padding:24px 10px 12px 18px;border-radius:0 0 18px 18px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+#guide.ask .gt span{color:var(--ink2)}
+#guide.ask .gx{color:var(--ink3)}
+#guide.ask .gx:hover{background:var(--sunk);color:var(--ink)}
+.btn.sm{flex:none;height:34px;padding:0 14px;font-size:13px}
+#guide.nudge{animation:nudge .5s ease}
+@keyframes nudge{0%{transform:translateY(-6px)}60%{transform:translateY(2px)}100%{transform:none}}
+#gtab{display:none;align-items:center;gap:5px;height:26px;padding:0 11px 0 8px;margin-top:-4px;border:none;border-radius:13px;background:rgba(29,36,27,.85);color:#fff;font:700 11.5px Inter,sans-serif;box-shadow:var(--sh)}
+#gtab.on{display:inline-flex}
+#gtab:hover{background:#1D241B}
+#gtab.ask{position:relative;z-index:1;margin-top:-16px;height:auto;padding:14px 14px 6px 10px;border-radius:0 0 14px 14px;background:var(--card);color:var(--forest)}
+#gtab.ask:hover{background:var(--forest2)}
+.gk{border:none;background:none;padding:0;color:#CFE6C2;font:600 12.5px Inter,sans-serif;text-decoration:underline;text-underline-offset:2px}
+/* route chooser: one card under the strip, rows like a directions app */
+#routes{display:none;width:min(520px,100%);padding:12px 10px 10px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+#routes.on{display:block}
+.rh{display:flex;align-items:flex-start;gap:8px;padding:0 4px 6px 8px}
+.rh div{flex:1 1 auto}
+.rh b{display:block;font:800 15px Archivo,sans-serif}
+.rh span{font:500 12.5px Inter,sans-serif;color:var(--ink2)}
+.ro{display:flex;width:100%;align-items:center;gap:12px;padding:9px 10px;margin-top:2px;border:1.5px solid transparent;border-radius:13px;background:none;text-align:left}
+.ro:hover{background:var(--sunk)}
+.ro.sel{border-color:var(--c);background:var(--sunk)}
+.ro .sw{flex:none;width:6px;align-self:stretch;border-radius:3px;background:var(--alt)}
+.ro.sel .sw{background:var(--c)}
+.ro .t{flex:1 1 auto;display:flex;flex-direction:column;line-height:1.3}
+.ro .t b{font:700 14px Inter,sans-serif}
+.ro .t span{font:500 12.5px Inter,sans-serif;color:var(--ink2)}
+.ro .nt{flex:none;padding:3px 9px;border-radius:9px;font:700 11.5px Inter,sans-serif;white-space:nowrap}
+.nt.ok{background:var(--forest2);color:var(--forest)}
+.nt.bk{background:var(--amberbg);color:var(--amber)}
+.ro .ck{flex:none;width:22px;height:22px;border-radius:11px;border:2px solid #C9C2B5;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ro.sel .ck{background:var(--c);border-color:var(--c)}
+.vias{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 6px 28px}
+.via{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 4px 0 9px;border-radius:14px;background:var(--sunk);font:600 12px Inter,sans-serif}
+.via svg{color:var(--ochre)}
+.via button{width:22px;height:22px;border:none;border-radius:11px;background:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3)}
+.via button:hover{background:var(--line);color:var(--ink)}
+.rf{display:flex;gap:8px;padding:8px 4px 2px}
+.rf .btn{height:36px;font-size:13px}
+#map.picking .leaflet-container{cursor:crosshair}
+.vp{background:none;border:none}
+.vp span{display:block;width:14px;height:14px;border-radius:7px;background:#fff;border:3px solid #1D241B;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.vp:hover span{transform:scale(1.25)}
+#elev{display:none;max-width:100%;padding:10px 12px 8px 16px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+#elev.on{display:block}
+.eh{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.eh b{font:800 14px Archivo,sans-serif}
+.eh span{flex:1 1 auto;font:600 12px Inter,sans-serif;color:var(--ink2)}
+#ef{position:relative;height:132px}
+#ef svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#er{position:absolute;top:0;display:none;transform:translateX(-50%);padding:3px 8px;border-radius:8px;background:#1D241B;color:#fff;font:700 11.5px Inter,sans-serif;white-space:nowrap;pointer-events:none}
+#menu{position:fixed;z-index:1300;display:none;min-width:210px;padding:6px;border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+#menu button{display:flex;width:100%;align-items:center;gap:10px;height:40px;padding:0 12px;border:none;border-radius:10px;background:none;font:600 14px Inter,sans-serif;text-align:left}
+#menu button:hover{background:var(--sunk)}
+#menu hr{border:none;border-top:1px solid var(--line);margin:4px 6px}
+</style>
+<div id="top">
+  <div id="bar" aria-label="Your route"><div id="chips"></div><div id="sum"></div></div>
+  <div id="guide" role="status" aria-live="polite"></div>
+  <button type="button" id="gtab" aria-label="Show the tip again"></button>
+  <div id="routes" aria-label="Ways to walk this day"></div>
+  <div id="dates" aria-label="Start dates for this trip"></div>
+  <div id="elev" aria-label="Elevation profile"></div>
+</div>
+<div id="menu" role="menu"></div>
+
+<style>
+#pop{position:fixed;z-index:1250;display:none;min-width:230px;max-width:300px;padding:14px;border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+#pop h3{font-size:17px}
+#pop p{margin:3px 0 10px;font:500 13px Inter,sans-serif;color:var(--ink2)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:20px;border:none;background:var(--forest);color:#fff;font:700 14px Inter,sans-serif}
+.btn.ghost{background:var(--sunk);color:var(--ink)}
+.btn.wide{width:100%}
+#tip{position:fixed;z-index:1400;display:none;pointer-events:none;padding:7px 11px;border-radius:10px;background:#1D241B;color:#fff;font:600 12.5px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#tip span{display:block;font-weight:500;opacity:.75}
+#tip.card{padding:9px 12px;border-radius:12px}
+#tip.card b.tn{display:block;font:700 13px Inter,sans-serif;opacity:.85}
+#tip.card .tm{display:flex;align-items:baseline;gap:9px}
+#tip.card .tm b{font:800 19px Archivo,sans-serif}
+#tip.card .tm b.long{color:#F6B79E}
+#tip.card .tm em{font:700 13px Inter,sans-serif;font-style:normal}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1300;display:none;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:16px;background:#1D241B;color:#fff;font:600 14px Inter,sans-serif;box-shadow:var(--sh)}
+#toast button{height:34px;padding:0 14px;border-radius:17px;border:none;background:rgba(255,255,255,.16);color:#fff;font:700 13px Inter,sans-serif}
+#layersBtn{position:fixed;right:16px;bottom:160px;z-index:900;width:40px;height:40px;border-radius:14px}
+#layersBtn[aria-expanded=true]{background:var(--forest);color:#fff}
+#layers{position:fixed;right:66px;bottom:100px;z-index:1100;display:none;width:300px;padding:8px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+#layers.on{display:block}
+#layers h3{padding:6px 8px 4px;font-size:15px}
+.ly{display:flex;width:100%;align-items:center;gap:12px;padding:8px;border:1.5px solid transparent;border-radius:13px;background:none;text-align:left}
+.ly:hover{background:var(--sunk)}
+.ly[aria-pressed=true]{border-color:var(--forest);background:var(--forest2)}
+.ly i{flex:none;width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ly .t{flex:1 1 auto;display:flex;flex-direction:column;line-height:1.3}
+.ly .t b{font:700 14px Inter,sans-serif}
+.ly .t span{font:500 12px Inter,sans-serif;color:var(--ink2)}
+.kf{padding:6px 8px 8px}
+.kf p{margin:0 0 8px;font:500 12.5px/1.45 Inter,sans-serif;color:var(--ink2)}
+.kf a{color:var(--forest);font-weight:700}
+.kf form{display:flex;gap:6px}
+.kf input{flex:1 1 auto;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--card)}
+.kf .btn{height:38px;font-size:13px}
+.lnote{padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:6px;font:500 11.5px/1.45 Inter,sans-serif;color:var(--ink3)}
+.leaflet-control-attribution{margin:0 0 6px 8px!important;padding:2px 8px!important;border-radius:8px;background:rgba(255,255,255,.85)!important;font:500 10.5px Inter,sans-serif!important;color:var(--ink2)!important}
+.leaflet-control-attribution a{color:var(--ink2)!important}
+#mtlogo{position:fixed;left:10px;bottom:30px;z-index:800;display:none}
+#mtlogo.on{display:block}
+#mtlogo img{display:block}
+#mtlogo b{display:inline-block;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.85);color:#1D241B;font:800 12px Archivo,sans-serif;text-decoration:none}
+#mtlogo{text-decoration:none}
+#legend{position:fixed;right:16px;bottom:16px;z-index:800;display:flex;gap:14px;padding:8px 14px;border-radius:14px;background:var(--card);box-shadow:var(--sh);font:600 12.5px Inter,sans-serif}
+#legend span{display:inline-flex;align-items:center;gap:7px}
+
+/* inside the TREKK app: permits for your dates */
+.pin .pav{position:absolute;left:-5px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--av);border:2px solid #fff;box-shadow:0 0 0 1px rgba(29,36,27,.4)}
+.chip .avd{flex:none;width:9px;height:9px;margin-left:-3px;border-radius:50%;background:var(--av);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(29,36,27,.22)}
+.dch{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:40px;padding:0 11px;margin-right:6px;border:none;border-radius:12px;background:var(--forest2);color:var(--forest);line-height:1.15;text-align:left}
+.dch b{font:800 13.5px Archivo,sans-serif;white-space:nowrap}
+.dch span{font:600 11px Inter,sans-serif;white-space:nowrap}
+.dch:hover,.dch[aria-expanded=true]{background:#DCE6CC}
+.dch.fixed{background:var(--sunk);color:var(--ink);cursor:default}
+.dch.fixed span{color:var(--ink2)}
+#guide.fin{gap:16px}
+#guide.fin .gt b{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font:800 15px Archivo,Inter,sans-serif}
+#guide.fin .btn{height:42px;padding:0 14px 0 18px;text-decoration:none;font-size:14px;gap:2px;white-space:nowrap}
+.gt .st{font:600 12.5px/1.35 Inter,sans-serif!important}
+.st-book{color:var(--forest)!important}.st-watch{color:#A2361F!important}.st-later{color:#2D5F9A!important}.st-walkup,.st-closed{color:var(--warn)!important}
+.gk2{border:none;background:none;padding:0;color:var(--forest);font:700 12.5px Inter,sans-serif;text-decoration:underline;text-underline-offset:2px}
+.dw{font:700 11.5px Inter,sans-serif;font-style:normal;color:var(--amber)}
+#dates{display:none;width:min(560px,100%);max-height:min(440px,calc(100vh - 190px));padding:12px 8px 8px;border-radius:18px;background:var(--card);box-shadow:var(--sh);flex-direction:column}
+#dates.on{display:flex}
+#dates .rh{align-items:center}
+#dates .rh .fc{flex:none;height:30px;padding:0 11px;font-size:12px}
+#dates .dl{overflow-y:auto;padding:0 4px 2px}
+.dm{padding:10px 8px 4px;font:700 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.dr{display:flex;width:100%;align-items:center;gap:12px;padding:8px 10px;border:1.5px solid transparent;border-radius:12px;background:none;text-align:left}
+.dr:hover{background:var(--sunk)}
+.dr.sel{border-color:var(--forest);background:var(--forest2)}
+.dr .t{flex:1 1 auto;display:flex;flex-direction:column;line-height:1.25}
+.dr .t b{font:700 14px Inter,sans-serif}
+.dr .t span{font:500 12px Inter,sans-serif;color:var(--ink2)}
+.nd{flex:none;display:flex;gap:4px}
+.nd i{width:10px;height:10px;border-radius:50%;background:var(--av);box-shadow:0 0 0 1px rgba(29,36,27,.3)}
+.nt.lt{background:#E3EDF9;color:#2D5F9A}
+#tip .ta{display:flex;gap:8px;align-items:flex-start;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.16);white-space:normal;max-width:270px;font:500 12px/1.35 Inter,sans-serif;opacity:1}
+#tip .ta span{opacity:.9}
+#tip .ta i{flex:none;width:10px;height:10px;margin-top:3px;border-radius:50%;background:var(--av);box-shadow:0 0 0 1.5px #fff}
+#tip .ta b{display:block;font:700 12.5px Inter,sans-serif;opacity:1}
+#tip .tw,#tip .tx{display:block;margin-top:5px;white-space:normal;max-width:270px;font:500 11.5px/1.35 Inter,sans-serif;opacity:.75}
+#tip .tx{color:#F6B79E;font-weight:700;opacity:1}
+.ps{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:8px 14px 0;padding:4px 9px;border-radius:9px;font:700 12px Inter,sans-serif}
+.ps i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ps.ok{background:var(--forest2);color:var(--forest)}
+.ps.bk{background:#FBE4DE;color:#A2361F}
+.ps.lt{background:#E3EDF9;color:#2D5F9A}
+.tdp .ps{margin:8px 0 0}
+.sec{padding:16px 18px 0}
+.sec h4{margin:0;display:flex;align-items:center;gap:8px;font:800 15.5px Archivo,sans-serif}
+.sec h4 span{font:700 12px Inter,sans-serif;color:var(--ink3)}
+.sec p{margin:2px 0 0;font:500 12.5px/1.4 Inter,sans-serif;color:var(--ink2)}
+.sec+.tgrid{padding-top:10px}
+.tnote{display:flex;gap:8px;align-items:flex-start;margin:12px 16px 0;padding:9px 11px;border-radius:12px;background:var(--amberbg);color:var(--amber);font:600 12px/1.4 Inter,sans-serif}
+.tnote svg{flex:none;margin-top:2px}
+.loading{display:flex;align-items:center;gap:10px;padding:16px 18px 0;font:600 13px Inter,sans-serif;color:var(--ink2)}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--forest);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tc.sk{height:210px;border:none;background:linear-gradient(90deg,var(--sunk),#F9F7F2,var(--sunk));background-size:200% 100%;animation:sk 1.2s linear infinite}
+.tc.sk *{display:none}
+@keyframes sk{to{background-position:-200% 0}}
+.stops li em.nl{display:flex;align-items:center;gap:6px;font:600 11.5px Inter,sans-serif;font-style:normal;color:var(--ink2)}
+.stops li em.nl::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--av)}
+.stops li{align-items:flex-start}
+.stops li i{margin-top:1px}
+.tags.rs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tags.rs em{font:600 11.5px Inter,sans-serif;font-style:normal;padding:3px 8px;border-radius:8px;background:var(--forest2);color:var(--forest)}
+.td .btn.wide{margin-top:8px;text-decoration:none;height:44px}
+.trh h2 small a,.empty a{color:var(--forest);font-weight:700}
+
+/* phones: the trips panel is a full sheet, the next step a bottom sheet, the route strip keeps the stops */
+@media (max-width:640px){
+  #search{left:10px;top:10px}
+  #search.open{width:calc(100vw - 20px)}
+  #tripsBtn{left:10px;top:66px;width:48px;height:56px}
+  #layersBtn{right:10px!important}
+  #top{top:10px;left:66px!important;right:10px}
+  #bar{padding:5px;border-radius:18px;width:100%}
+  #chips{flex:1 1 auto}
+  #sum .tot,#sum [data-ui=elev],#sum .dch{display:none}
+  #sum{margin-left:2px;padding-left:4px}
+  .chip{height:38px}
+  #trips{left:8px;right:8px;top:8px;bottom:8px;width:auto;max-width:none;max-height:none;z-index:1300;border-radius:18px}
+  #trips::before{display:none}
+  #guide.ask,#guide.fin{position:fixed;left:8px;right:8px;bottom:8px;top:auto;margin:0;padding:14px 14px 14px 16px;border-radius:18px;flex-wrap:wrap;z-index:1200}
+  #guide.ask .gt,#guide.fin .gt{flex:1 1 100%}
+  #guide.fin .btn{flex:1 1 auto;justify-content:center;height:46px}
+  #guide.ask .btn.sm{flex:1 1 auto;height:42px}
+  #guide.ask .gx,#guide.fin .gx{position:absolute;right:8px;top:8px}
+  #gtab.ask{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;top:auto;margin:0;padding:10px 16px;border-radius:16px;z-index:1200}
+  body:has(#guide.ask.on) #legend,body:has(#guide.fin.on) #legend,body:has(#gtab.ask.on) #legend{display:none}
+  #legend{left:8px;right:8px;bottom:8px;justify-content:center;flex-wrap:wrap;gap:4px 10px;padding:6px 10px;font-size:11px}
+  #legend span:first-child,#legend span:last-child{display:none}
+  .leaflet-control-zoom{display:none}
+  #dates{width:100%;max-height:calc(100vh - 160px)}
+  #toast{bottom:156px!important;max-width:calc(100vw - 24px);font-size:13px}
+}
+</style>
+<button id="layersBtn" class="rb" type="button" aria-expanded="false" aria-controls="layers" title="Base map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5" stroke-linecap="round"/></svg></button>
+<div id="layers" role="dialog" aria-label="Base map"></div>
+<a id="mtlogo" href="https://www.maptiler.com/" target="_blank" rel="noopener" aria-label="MapTiler"><img src="https://api.maptiler.com/resources/logo.svg" alt="" width="88" height="24" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'MapTiler'}))"></a>
+<div id="pop" role="dialog" aria-modal="false"></div>
+<div id="tip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="legend"><span><span class="sq" style="width:14px;height:14px"></span>Trailhead</span><span title="Campsite availability"><span class="dot" style="--av:#2E9E44"></span>2+ open</span><span><span class="dot" style="--av:#E3A008"></span>1 left</span><span><span class="dot" style="--av:#D33A2C"></span>Full</span><span><span style="width:22px;height:3px;display:inline-block;background:repeating-linear-gradient(90deg,#3E3A33 0 5px,transparent 5px 8.5px)"></span>Trail</span></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/leaflet-maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const D = window.TREKK_DATA;
+const DAY = ['#2F6B8F', '#C2622D', '#6B4C9A', '#2E8B6E', '#B23A6A', '#8A6D1E', '#3A5FBF'];
+const MAXDAY = D.maxDay || 16;
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const mi = m => (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, '');
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const dayColor = i => DAY[i % DAY.length];
+const TODO = '#5F665B';
+const APP = window.TREKK_APP || null;          // inside the TREKK app: the search in the URL (dates, group); standalone: no dates
+const ppl = n => n + (n === 1 ? ' person' : ' people');
+const updn = (u, d) => '↑' + fmt(u) + ' ↓' + fmt(d);
+const IC = {
+  x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 18 5-8 4 5 3-4 6 7Z"/></svg>',
+  more: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  fork: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6M6 21v-6"/></svg>',
+  up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+  down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>',
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  copy: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  rev: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+  trash: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
+};
+
+// ---------------------------------------------------------------- campsite availability
+// green: 2+ sites open, yellow: 1 left, red: full (any site can still be planned; booking a full one means setting an alert).
+// No dates yet, so every campsite shows as open until availability is added.
+const AV = {open: {c: '#2E9E44', t: '2+ sites open'}, few: {c: '#E3A008', t: '1 site left'}, full: {c: '#D33A2C', t: 'Full'},
+  later: {c: '#3E7CC4', t: 'Not released yet'}, walk: {c: '#8E877A', t: 'Walk-up only'}, closed: {c: '#BDB6AA', t: 'Closed'},
+  none: {c: '#BDB6AA', t: 'Not on Recreation.gov'}, wait: {c: '#A9B0A6', t: 'Checking…'}};
+const avail = code => APP ? appPin(code) : AV.open;      // in the app: the campsite's permit state for the night you're picking
+
+// ---------------------------------------------------------------- places and the trail network
+const P = {};
+D.trailheads.forEach(t => P[t.c] = Object.assign({k: 'th'}, t));
+D.camps.forEach(c => P[c.c] = Object.assign({k: 'camp'}, c));
+const isTH = c => P[c] && P[c].k === 'th';
+const short = c => P[c] ? (P[c].s || P[c].n).replace(' Trailhead', '').replace(' Campground', ' CG') : c;
+const adj = {};
+D.links.forEach(L => {
+  (adj[L.a] = adj[L.a] || []).push({to: L.b, L, rev: false});
+  (adj[L.b] = adj[L.b] || []).push({to: L.a, L, rev: true});
+});
+function dijkstra(a) {                       // shortest trail miles from a; walks through campsites, never through another trailhead
+  const dist = {[a]: 0}, prev = {}, done = {};
+  const q = [[0, a]];
+  while (q.length) {
+    q.sort((x, y) => x[0] - y[0]);
+    const [m, u] = q.shift();
+    if (done[u]) continue;
+    done[u] = 1;
+    if (u !== a && isTH(u)) continue;
+    (adj[u] || []).forEach(e => {
+      const nm = m + e.L.mi;
+      if (nm < (dist[e.to] ?? 1e9)) { dist[e.to] = nm; prev[e.to] = {from: u}; q.push([nm, e.to]); }
+    });
+  }
+  return {dist, prev};
+}
+const DJ = {};
+const tree = a => DJ[a] || (DJ[a] = dijkstra(a));
+function shortestSeq(a, b) {
+  const {dist, prev} = tree(a);
+  if (dist[b] === undefined) return null;
+  const seq = [b];
+  while (seq[0] !== a) seq.unshift(prev[seq[0]].from);
+  return seq;
+}
+function edge(u, v) {                        // the day link between two neighbouring stops (shortest if there are two)
+  let best = null;
+  (adj[u] || []).forEach(e => { if (e.to === v && (!best || e.L.mi < best.L.mi)) best = e; });
+  return best;
+}
+const plen = p => { let t = 0; for (let i = 1; i < p.length; i++) t += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return t; };
+function cutAt(pts, d) {                   // the line up to distance d along it
+  const out = [pts[0]]; let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (acc + L >= d) { const k = (d - acc) / (L || 1); out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]); return out; }
+    acc += L; out.push(pts[i]);
+  }
+  return out;
+}
+function joinTrimmed(A, B) {                 // join two pieces at a junction, cutting any stretch where the way would run out to the junction and back
+  if (A.length < 2 || B.length < 2) return A.concat(B.slice(1));
+  const gA = cells(A), gB = cells(B), sa = sample(A.slice().reverse(), 3), sb = sample(B, 3);
+  let t = 0;
+  while (t < Math.min(sa.length, sb.length) - 1 && near(gB, sa[t][0], sa[t][1], 8) && near(gA, sb[t][0], sb[t][1], 8)) t++;
+  if (t * 3 < 9) return A.concat(B.slice(1));
+  const keepA = cutAt(A, Math.max(0, plen(A) - t * 3)), restB = cutAt(B.slice().reverse(), Math.max(0, plen(B) - t * 3)).reverse();
+  return keepA.concat(restB);
+}
+function despur(pts) {                       // cut any stretch that runs out and comes straight back (a camp or junction drawn just off the way)
+  let out = pts;
+  const total = plen(pts);
+  for (let guard = 0; guard < 30; guard++) {
+    let cut = null;
+    for (let i = 0; i < out.length && !cut; i++) {
+      let acc = 0;
+      for (let j = i + 1; j < out.length; j++) {
+        acc += Math.hypot(out[j][0] - out[j - 1][0], out[j][1] - out[j - 1][1]);
+        if (acc > 450 || acc > total * .4) break;
+        if (j > i + 2 && acc > 20 && Math.hypot(out[j][0] - out[i][0], out[j][1] - out[i][1]) < 6) { cut = [i, j]; break; }
+      }
+    }
+    if (!cut) break;
+    out = out.slice(0, cut[0] + 1).concat(out.slice(cut[1] + 1));
+  }
+  return out;
+}
+const seqCache = {};
+function legOf(seq) {                        // one day's walk along a chain of stops, snapped to the trails
+  const key = seq.join('>');
+  if (seqCache[key]) return seqCache[key];
+  let pts = [], prof = [], up = 0, dn = 0, m0 = 0, off = false, nodes = [];
+  const trails = [];
+  for (let i = 0; i < seq.length - 1; i++) {
+    const e = edge(seq[i], seq[i + 1]); if (!e) return null;
+    const L = e.L, p = e.rev ? L.p.slice().reverse() : L.p;
+    const r = L.r ? (e.rev ? L.r.slice().reverse() : L.r) : [seq[i], seq[i + 1]];
+    nodes = nodes.concat(nodes.length && nodes[nodes.length - 1] === r[0] ? r.slice(1) : r);
+    pts = pts.concat(i ? p.slice(1) : p);
+    const pr = e.rev ? L.pr.map(([m, el]) => [L.mi - m, el]).reverse() : L.pr;
+    pr.forEach(([m, el], j) => { if (!(i && j === 0)) prof.push([m0 + m, el]); });
+    m0 += L.mi;
+    if (L.o) off = true;
+    up += e.rev ? L.dn : L.up;
+    dn += e.rev ? L.up : L.dn;
+    L.t.split(', ').forEach(t => { if (t && !trails.includes(t)) trails.push(t); });
+  }
+  return seqCache[key] = {seq, mi: m0, up, dn, pts: despur(pts), prof, trails, via: seq.slice(1, -1), off, nodes};
+}
+
+// the trail network at the level of junctions and landmarks (NPS segment table, shaped by the map's trail lines)
+const NN = (D.net && D.net.n) || {}, NE = {};
+const nadj = {};
+((D.net && D.net.e) || []).forEach(([a, b, m, de, t, p, o]) => {
+  const e = {a, b, mi: m, de, t, p, o};
+  NE[a + '|' + b] = e;
+  (nadj[a] = nadj[a] || []).push({to: b, e, rev: false});
+  (nadj[b] = nadj[b] || []).push({to: a, e, rev: true});
+});
+const nodesOf = c => Object.keys(NN).filter(k => k === c || NN[k][4] === c);
+const nodeName = k => NN[k] ? NN[k][3] : k;
+const netCache = {};
+function legNet(path, keepSpurs) {           // a way along named trail points (keepSpurs: an out-and-back you chose on purpose)
+  const key = path.join('|') + (keepSpurs ? '!' : '');
+  if (netCache[key]) return netCache[key];
+  let pts = [], up = 0, dn = 0, m0 = 0, off = false;
+  const trails = [], prof = [], via = [];
+  const e0 = NN[path[0]]; if (e0 && e0[2] != null) prof.push([0, e0[2]]);
+  for (let i = 0; i < path.length - 1; i++) {
+    const x = path[i], y = path[i + 1], e = NE[x + '|' + y] || NE[y + '|' + x]; if (!e) return null;
+    const rev = e.a !== x, p = rev ? e.p.slice().reverse() : e.p, de = rev ? -e.de : e.de;
+    pts = !pts.length ? p : keepSpurs ? pts.concat(p.slice(1)) : joinTrimmed(pts, p);
+    m0 += e.mi; if (de > 0) up += de; else dn -= de;
+    if (e.o) off = true;
+    if (e.t && !trails.includes(e.t)) trails.push(e.t);
+    const n = NN[y]; if (n && n[2] != null) prof.push([m0, n[2]]);
+    if (i < path.length - 2 && n && n[4] && P[n[4]] && P[n[4]].k === 'camp' && !via.includes(n[4])) via.push(n[4]);
+  }
+  return netCache[key] = {net: path, nodes: path, mi: Math.round(m0 * 10) / 10, up, dn, pts: keepSpurs ? pts : despur(pts), prof, trails, via, off};
+}
+const REST = {mi: 0, up: 0, dn: 0, pts: [], prof: [], trails: [], via: [], rest: true};
+function leg(a, b) {                         // the way you've chosen between two stops, or the shortest one
+  if (a === b) return REST;
+  const pick = S.r && S.r[a + '>' + b];
+  if (pick && pick[0] === '@link') { const seq = shortestSeq(a, b); if (seq) return legOf(seq); }
+  if (pick && pick.length > 1 && nodesOf(a).includes(pick[0]) && nodesOf(b).includes(pick[pick.length - 1])) { const l = legNet(pick, (S.v[a + '>' + b] || []).length > 0); if (l) return l; }
+  return bestLeg(a, b);
+}
+function bestLeg(a, b) {                     // the shortest way: the published day link, or a shorter one along the trail network
+  if (a === b) return REST;
+  const rs = routes(a, b);
+  if (rs.length) return rs[0];
+  const seq = shortestSeq(a, b);
+  return seq ? legOf(seq) : null;
+}
+
+// geometry helpers: sample a line every few px, so two ways can be compared and overlaps measured
+function sample(pts, step = 8) {
+  const out = [];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / step));
+    for (let k = 0; k < n; k++) out.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]);
+  }
+  if (pts.length) out.push(pts[pts.length - 1]);
+  return out;
+}
+const CELL = 24;
+function cells(pts) {                         // a line, bucketed so nearby pieces of it can be found quickly
+  const g = new Map();
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const cx0 = Math.floor(Math.min(x0, x1) / CELL), cx1 = Math.floor(Math.max(x0, x1) / CELL), cy0 = Math.floor(Math.min(y0, y1) / CELL), cy1 = Math.floor(Math.max(y0, y1) / CELL);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) { const k = cx + ',' + cy; if (!g.has(k)) g.set(k, []); g.get(k).push(i); }
+  }
+  g.pts = pts;
+  return g;
+}
+function near(g, x, y, tol = 7) {             // is (x, y) within tol px of the line?
+  const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), P2 = g.pts;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const segs = g.get((cx + i) + ',' + (cy + j)); if (!segs) continue;
+    for (const k of segs) {
+      const [x0, y0] = P2[k - 1], [x1, y1] = P2[k], dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy;
+      const t = L2 ? Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / L2)) : 0;
+      if (Math.hypot(x - x0 - t * dx, y - y0 - t * dy) <= tol) return true;
+    }
+  }
+  return false;
+}
+function shared(pts, g, tol) {               // fraction of a line that runs along another
+  const s = sample(pts, 6); if (!s.length) return 0;
+  return s.filter(([x, y]) => near(g, x, y, tol)).length / s.length;
+}
+
+// every reasonable way between two stops: the published one first, then other ways along the trail network
+const routeCache = {};
+function routes(a, b) {
+  const key = a + '>' + b;
+  if (routeCache[key]) return routeCache[key];
+  if (a === b) return routeCache[key] = [];
+  const seq = shortestSeq(a, b), base = seq && legOf(seq);
+  if (!base) return routeCache[key] = [];
+  const from = nodesOf(a), to = new Set(nodesOf(b)), found = [];
+  if (from.length && to.size) {
+    const lb = {}, q = [...to].map(k => [0, k]);       // miles to the finish from every trail point
+    [...to].forEach(k => lb[k] = 0);
+    while (q.length) {
+      q.sort((x, y) => x[0] - y[0]); const [m, u] = q.shift();
+      if (m > lb[u]) continue;
+      (nadj[u] || []).forEach(({to: v, e}) => { const nm = m + e.mi; if (nm < (lb[v] ?? 1e9)) { lb[v] = nm; q.push([nm, v]); } });
+    }
+    const bound = Math.max(base.mi + 1.5, Math.min(base.mi * 1.8, base.mi + 9));
+    const thStop = k => NN[k] && NN[k][5] === 'trailhead';
+    from.forEach(s0 => (function walk(u, m, path) {
+      if (found.length > 300 || path.length > 18) return;
+      (nadj[u] || []).forEach(({to: v, e}) => {
+        if (path.includes(v) || (!to.has(v) && thStop(v))) return;
+        const nm = m + e.mi; if (lb[v] === undefined || nm + lb[v] > bound + 1e-9) return;
+        if (to.has(v)) found.push(path.concat([v]));
+        else walk(v, nm, path.concat([v]));
+      });
+    })(s0, 0, [s0]));
+  }
+  const keep = [Object.assign({cells: cells(base.pts), base: true}, base)];
+  found.map(p => legNet(p)).filter(Boolean).sort((x, y) => x.mi - y.mi).forEach(l => {
+    if (keep.length >= 3 || l.pts.length < 2) return;
+    const c = cells(l.pts);
+    if (keep.some(k => (k.nodes || []).join('|') === l.nodes.join('|'))) return;                      // the published way itself
+    if (keep.some(k => shared(l.pts, k.cells, 20) > .8 && shared(k.pts, c, 20) > .8)) return;     // the same way on the map
+    keep.push(Object.assign({cells: c}, l));
+  });
+  keep.sort((x, y) => x.mi - y.mi);
+  const pairs = r => { const n = r.nodes || [], o = new Set(); for (let i = 1; i < n.length; i++) o.add([n[i - 1], n[i]].sort().join('|')); return o; };
+  keep.forEach((r, i) => {                    // name each way by what makes it different from the others
+    const others = keep.filter(o => o !== r), op = others.map(pairs), n = r.nodes || [];
+    let mine = r.trails.filter(t => others.every(o => !o.trails.includes(t)));
+    if (!mine.length) for (let j = 1; j < n.length; j++) {          // a stretch only this way walks
+      const k = [n[j - 1], n[j]].sort().join('|'), e = NE[n[j - 1] + '|' + n[j]] || NE[n[j] + '|' + n[j - 1]];
+      if (e && e.t && op.every(o => !o.has(k)) && !mine.includes(e.t)) mine.push(e.t);
+    }
+    const marks = (r.nodes || []).slice(1, -1).filter(k => NN[k] && !NN[k][4] && others.every(o => !(o.nodes || []).includes(k))).map(nodeName);
+    r.name = mine.length ? 'via ' + mine.slice(0, 2).join(' & ') : marks.length ? 'via ' + marks.slice(0, 2).join(' & ') : i ? 'Another way' : 'Shortest way';
+  });
+  return routeCache[key] = keep;
+}
+const sameWay = (x, y) => !!x && !!y && (x.net && y.net ? x.net.join('|') === y.net.join('|') : !x.net && !y.net);
+const flip = v => v[0] === '@link' ? v : v.slice().reverse();
+function backtrack(i, l, ds) {                // how much of day i's way walks back over another day's
+  let worst = {mi: 0, day: -1};
+  const s = sample(l.pts, 6); if (!s.length) return worst;
+  const per = l.mi / s.length;
+  ds.forEach((d, j) => {
+    if (j === i || d.rest || d.broken || !d.pts.length || !planned(j)) return;
+    const g = cells(d.pts); let run = 0, m = 0;
+    s.forEach(([x, y]) => {                    // only long stretches count: short shared bits by a camp or junction are just how trails meet
+      if (near(g, x, y)) run++;
+      else { if (run * per >= 1) m += run * per; run = 0; }
+    });
+    if (run * per >= 1) m += run * per;
+    if (m > worst.mi) worst = {mi: m, day: j};
+  });
+  return worst.mi >= 1 ? worst : {mi: 0, day: -1};
+}
+
+// ---------------------------------------------------------------- state (kept in this browser)
+let S = {start: '', end: '', nights: [], r: {}, v: {}};
+const SKEY = APP ? 'trekk-plan:' + APP.qs : 'trekk-map-trip';
+try {
+  const s = JSON.parse(localStorage.getItem(SKEY) || 'null');
+  if (s && (!s.start || P[s.start]) && (!s.end || P[s.end])) {
+    const ns = (s.nights || []).filter(c => P[c]), fin = !!(s.end && s.done && ns.length);    // a finish counts once the trip was finished
+    S = {start: s.start || '', end: fin ? s.end : '', nights: ns, r: s.r || {}, v: s.v || {}, done: fin};
+  }
+} catch (e) {}
+if (APP && APP.preset && P[APP.preset.bs]) {          // opened from a trip (Open map, Back): show that trip
+  const pr = APP.preset, ns = (pr.bc || []).filter(c => P[c] && P[c].k === 'camp');
+  S = {start: pr.bs, end: P[pr.be] ? pr.be : '', nights: P[pr.be] ? ns : [], r: {}, v: {}, done: !!(P[pr.be] && ns.length)};
+}
+const UI = {search: false, trips: false, elev: false, tuck: false};
+try { const u = JSON.parse(localStorage.getItem('trekk-map-ui') || 'null'); if (u) { UI.elev = !!u.elev; UI.tuck = !!u.tuck; } } catch (e) {}
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
+const saveUI = () => { try { localStorage.setItem('trekk-map-ui', JSON.stringify({elev: UI.elev, tuck: UI.tuck})); } catch (e) {} };
+const mode = () => !S.start ? 'start' : 'plan';      // pick a start; then add nights; clicking a trailhead finishes the trip
+const pickEnd = () => !!S.start && !S.end && S.nights.length > 0;   // nights added, finish not chosen: trailheads are the next click
+const undoStack = [];
+function commit(next, msg, keepRoutes) {
+  undoStack.push(JSON.stringify(S));
+  if (undoStack.length > 50) undoStack.shift();
+  S = Object.assign({r: {}, v: {}}, next); save(); hidePop(); hideMenu();
+  if (!keepRoutes) closeRoutes(true);
+  renderAll(); if (msg) toast(msg, true);
+}
+function undo() { if (!undoStack.length) return; S = JSON.parse(undoStack.pop()); save(); hidePop(); closeRoutes(true); renderAll(); toast('Undone'); }
+const stops = () => [S.start].concat(S.nights, S.end ? [S.end] : []);
+const planned = i => i < S.nights.length || !!S.end;       // a day is planned once you've picked where it ends
+const dayCol = i => planned(i) ? dayColor(i) : TODO;
+function days() {
+  if (mode() !== 'plan') return [];
+  const st = stops(), out = [];
+  for (let i = 0; i < st.length - 1; i++) out.push(Object.assign({a: st[i], b: st[i + 1]}, leg(st[i], st[i + 1]) || {broken: true, mi: 0, up: 0, dn: 0, pts: [], prof: [], trails: [], via: []}));
+  return out;
+}
+
+// ---------------------------------------------------------------- map: real coordinates on a choice of base maps
+// Places and trails are kept in the NPS sheet's own pixel grid (that's what all the routing measures in);
+// ll() turns a sheet pixel into latitude/longitude (UTM 12N georeference of the sheet, fitted to < 1 cm) and toPx() goes back.
+const [W0, H0] = D.size;
+const B = D.bounds || [[0, 0], [W0, H0]];
+const GEO = D.geo;
+const poly = (c, a, b) => { let v = 0, k = 0; for (let i = 0; i <= 3; i++) for (let j = 0; j <= 3 - i; j++) v += c[k++] * a ** i * b ** j; return v; };
+const ll = p => { const a = p[0] / 1e4, b = p[1] / 1e4; return [poly(GEO.f[0], a, b), poly(GEO.f[1], a, b)]; };
+const toPx = q => { const a = (q.lat - 36) * 10, b = (q.lng + 112.5) * 10; return [poly(GEO.i[0], a, b), poly(GEO.i[1], a, b)]; };
+const ZO = Math.log2(156543.034 * Math.cos(36.2 * Math.PI / 180) / GEO.mpp);   // web-map zoom where 1 screen px = 1 sheet px
+const Z = v => v + ZO;
+const corners = (x0, y0, x1, y1) => L.latLngBounds([ll([x0, y0]), ll([x1, y0]), ll([x1, y1]), ll([x0, y1])]);
+const SHEET = corners(B[0][0], B[0][1], B[1][0], B[1][1]);
+const ALL = (() => { let x0 = B[0][0], y0 = B[0][1], x1 = B[1][0], y1 = B[1][1];
+  D.trailheads.concat(D.camps).forEach(c => { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x); y1 = Math.max(y1, c.y); });
+  return {x0, y0, x1, y1}; })();
+const map = L.map('map', {minZoom: Z(-3), maxZoom: 16, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 110, attributionControl: false, zoomControl: false,
+  maxBounds: corners(ALL.x0 - 450, ALL.y0 - 700, ALL.x1 + 450, ALL.y1 + 350), maxBoundsViscosity: 1});   // room to slide the sheet's edges out from under the panels
+L.control.zoom({position: 'bottomright'}).addTo(map);
+L.control.attribution({position: 'bottomleft', prefix: false}).addTo(map);
+
+// base maps: live ones load from the internet; the park map ships with TREKK, so it always works
+const BASES = {
+  outdoor: {name: 'Trail map', sub: 'MapTiler Outdoor, styled for TREKK', key: true, vector: true, url: k => 'https://api.maptiler.com/maps/outdoor-v4/style.json?key=' + encodeURIComponent(k),
+    o: {attribution: '<a href="https://www.maptiler.com/copyright/">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'}},
+  topo: {name: 'Topo', sub: 'USGS National Map', url: () => 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',
+    o: {maxZoom: 16, maxNativeZoom: 16, attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'}},
+  sat: {name: 'Satellite', sub: 'USGS imagery', url: () => 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
+    o: {maxZoom: 16, maxNativeZoom: 16, attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a> imagery'}},
+  nps: {name: 'Park map', sub: 'NPS backcountry map, 2017', local: true, url: () => 'ptiles/{z}/{x}/{y}.jpg',
+    o: {tileSize: 512, zoomOffset: -1, minNativeZoom: 9, maxNativeZoom: 13, maxZoom: 16, bounds: SHEET.pad(.08), attribution: 'NPS Backcountry Use Area Map (2017)'}}
+};
+const BUILTIN_KEY = 'BtyQk95oC8lf0jGCFgW0';      // TREKK's MapTiler key (free plan, non-commercial MVP); one pasted in the layers menu overrides it
+// accept a bare key or anything containing one (a pasted style/map URL with ?key=...)
+const cleanKey = s => { s = String(s || '').trim(); const m = s.match(/[?&#]key=([A-Za-z0-9_-]+)/); if (m) return m[1]; return /^[A-Za-z0-9_-]{8,64}$/.test(s) ? s : ''; };
+let MTKEY = BUILTIN_KEY;
+try { const k = cleanKey(localStorage.getItem('trekk-maptiler-key')); if (k && k !== BUILTIN_KEY) MTKEY = k; else localStorage.removeItem('trekk-maptiler-key'); } catch (e) {}
+let baseLayer = null, baseId = '', fellBack = false;
+const trailCase = L.polyline([], {color: '#fff', weight: 4.5, opacity: .75, interactive: false, lineCap: 'round', lineJoin: 'round'});
+const trailLine = L.polyline([], {color: '#3E3A33', weight: 1.8, opacity: .9, dashArray: '5 3.5', interactive: false, lineCap: 'round'});
+(function () {                                // the NPS trail lines, drawn by TREKK on top of live base maps (the park map has them printed)
+  const ls = (D.tr || []).map(t => { const o = []; for (let i = 0; i < t.length; i += 2) o.push(ll([t[i], t[i + 1]])); return o; });
+  trailCase.setLatLngs(ls); trailLine.setLatLngs(ls);
+})();
+// the trail map: MapTiler Outdoor v4 supplies terrain, water, roads and place names; TREKK supplies every trail, camp and trailhead.
+// The style is fetched by TREKK, restyled before it is drawn (built against outdoor-v4's own layer groups), and the NPS trail
+// network is added to it in an AllTrails-like style, so nothing unstyled ever flashes on screen.
+const CALM = {bg: '#F2F2EE', trail: '#3F3A33', contour: '#B3A88B', contourIdx: '#A3967A', contourText: '#8F8366', shadow: '#68645B'};
+const HIDE_GROUPS = /^(poi|outdoor)$/;           // MapTiler's own trails and points of interest: TREKK's NPS data replaces them
+const HIDE_IDS = /^(Path|Track|Track outline|Steps|Pedestrian|Pedestrian outline|Tunnel path|Pathway labels)$/;
+const HIDE_SL = /^(pathway|pathway_label|street_furniture|tree|outdoor_poi|trail|poi_.*)$/;
+function calmStyle(st) {
+  const group = {};
+  (((st.metadata || {}).maptiler || {}).groups || []).forEach(g => (g.layers || []).forEach(id => group[id] = g.id));
+  const z = (a, b) => ['interpolate', ['linear'], ['zoom'], 10, a, 16, b];
+  st.layers.forEach(l => {
+    const sl = l['source-layer'] || '', p = l.paint = l.paint || {}, y = l.layout = l.layout || {};
+    if (HIDE_GROUPS.test(group[l.id] || '') || HIDE_IDS.test(l.id) || l.source === 'outdoor' || HIDE_SL.test(sl)) { y.visibility = 'none'; return; }
+    if (l.type === 'background') { p['background-color'] = CALM.bg; return; }
+    if (l.type === 'hillshade') {
+      Object.assign(p, {'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, .35, 12, .3, 16, .22], 'hillshade-shadow-color': CALM.shadow, 'hillshade-highlight-color': '#FFFFFF', 'hillshade-accent-color': '#CFCBBF'});
+      return;
+    }
+    if (sl === 'contour' && l.type === 'line') {                       // topo lines stay, but quietly
+      const idx = /index/i.test(l.id);
+      p['line-color'] = /glacier/i.test(l.id) ? p['line-color'] : (idx ? CALM.contourIdx : CALM.contour);
+      p['line-opacity'] = idx ? z(.32, .45) : ['step', ['zoom'], ['match', ['get', 'nth_line'], 0, 0, .15], 15, .2];
+      p['line-width'] = idx ? z(.6, 1) : z(.4, .6);
+      return;
+    }
+    if (sl === 'contour' && l.type === 'symbol') {                     // labels in feet, like US topo maps, only when zoomed in
+      y['text-field'] = ['concat', ['number-format', ['*', ['round', ['/', ['*', ['to-number', ['get', 'height']], 3.28084], 10]], 10], {locale: 'en-US'}], ' ft'];
+      Object.assign(p, {'text-color': CALM.contourText, 'text-opacity': .85, 'text-halo-color': 'rgba(242,242,238,.9)'});
+      l.minzoom = Math.max(13, l.minzoom || 0);
+      return;
+    }
+    if (l.source === 'landform' && l.type === 'line') { p['line-opacity'] = .3; return; }   // cliff hatching, very busy in the canyon
+    if (/^(wood|forest|scrub)$/.test(sl) && l.type === 'fill') { p['fill-opacity'] = .35; return; }
+    if (sl === 'grass' && l.type === 'fill') p['fill-opacity'] = .2;
+  });
+  // the NPS trail network: every line from the park's backcountry map, exactly where TREKK routes on it
+  const lines = (D.tr || []).map(t => { const o = []; for (let i = 0; i < t.length; i += 2) { const q = ll([t[i], t[i + 1]]); o.push([q[1], q[0]]); } return o; });
+  const named = ((D.net && D.net.e) || []).filter(e => e[4] && e[5].length > 1).map(e => ({type: 'Feature', properties: {t: e[4]}, geometry: {type: 'LineString', coordinates: e[5].map(q0 => { const q = ll(q0); return [q[1], q[0]]; })}}));
+  st.sources['trekk-trails'] = {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'MultiLineString', coordinates: lines}}};
+  st.sources['trekk-names'] = {type: 'geojson', data: {type: 'FeatureCollection', features: named}};
+  let at = st.layers.findIndex(l => l.type === 'symbol' && (l.layout || {}).visibility !== 'none');   // trails under the place names
+  if (at < 0) at = st.layers.length;
+  st.layers.splice(at, 0,
+    {id: 'trekk-trail-case', type: 'line', source: 'trekk-trails', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': '#FFFFFF', 'line-opacity': .85, 'line-width': z(2.4, 5.5)}},
+    {id: 'trekk-trail', type: 'line', source: 'trekk-trails', layout: {'line-join': 'round'}, paint: {'line-color': CALM.trail, 'line-opacity': .95, 'line-width': z(1, 2.2), 'line-dasharray': [2.2, 1.6]}});
+  st.layers.push({id: 'trekk-trail-name', type: 'symbol', source: 'trekk-names', minzoom: 12.5,
+    layout: {'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 't'], 'text-font': ['Open Sans Semi Bold', 'Noto Sans Semi Bold'], 'text-size': 11.5, 'text-letter-spacing': .02, 'text-max-angle': 30},
+    paint: {'text-color': CALM.trail, 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6}});
+  return st;
+}
+// get the style ourselves so a failure says exactly what went wrong (offline, refused key, blocked page) instead of a blank map
+async function getStyle(b) {
+  const tryKey = async k => {
+    let r;
+    try { r = await fetch(b.url(k), {credentials: 'omit', cache: 'no-cache'}); }
+    catch (e) { return {err: 'offline'}; }
+    if (r.ok) { try { return {k, st: await r.json()}; } catch (e) { return {err: 'bad style'}; } }
+    let body = ''; try { body = (await r.text()).slice(0, 160); } catch (e) {}
+    return {err: 'HTTP ' + r.status, status: r.status, body};
+  };
+  let res = await tryKey(MTKEY);
+  if ((res.status === 401 || res.status === 403) && MTKEY !== BUILTIN_KEY) {   // a pasted key MapTiler refuses: forget it, use TREKK's
+    console.warn('TREKK: MapTiler refused the saved key (' + res.err + ' ' + (res.body || '') + '); using the built-in key.');
+    MTKEY = BUILTIN_KEY; try { localStorage.removeItem('trekk-maptiler-key'); } catch (e) {}
+    res = await tryKey(MTKEY);
+    if (res.st) res.note = 'MapTiler refused the key you pasted, so TREKK’s built-in key is in use.';
+  }
+  return res;
+}
+function setBase(id, quiet, auto) {
+  const b = BASES[id]; if (!b) return;
+  if (b.key && !MTKEY) { openLayers(true, true); return; }
+  if (baseLayer) map.removeLayer(baseLayer);
+  baseId = id; fellBack = false;
+  const fail = (why, res) => {                  // a live map that can't load: say why, show the park map
+    if (fellBack || baseId !== id) return;
+    fellBack = true;
+    if (why) console.warn('TREKK: ' + b.name + ' did not load:', why, (res && res.body) || '');
+    setBase('nps', true, true);
+    const st = res && res.status, file = location.protocol === 'file:';
+    let msg = b.name + ' couldn’t load, so this is the park map. ';
+    if (st === 401 || st === 403) msg += 'MapTiler refused the key (' + why + '). ' + (file
+      ? 'TREKK is open as a file, which sends no website address; if the key has “allowed HTTP origins” set at cloud.maptiler.com, clear them.'
+      : 'Check the key’s “allowed HTTP origins” at cloud.maptiler.com include ' + location.hostname + '.');
+    else if (st === 429) msg += 'MapTiler’s free monthly limit is used up.';
+    else if (why === 'offline') msg += 'MapTiler couldn’t be reached: no internet, or a page (like Claude’s preview) that blocks outside sites.';
+    else msg += 'Live maps need internet and don’t load inside Claude’s preview.';
+    toast(msg);
+  };
+  if (b.vector) {
+    if (!window.maplibregl || !L.maplibreGL) return fail('this browser can’t draw vector maps');
+    getStyle(b).then(res => {
+      if (baseId !== id || fellBack) return;                // the reader switched maps while the style was loading
+      if (!res.st) return fail(res.err, res);
+      const key = res.k;
+      try {
+        baseLayer = L.maplibreGL(Object.assign({style: calmStyle(res.st), interactive: false, fadeDuration: 150,
+          transformRequest: url => (/^https:\/\/api\.maptiler\.com\//.test(url) && !/\/sprites\//.test(url) && !/[?&]key=/.test(url))
+            ? {url: url + (url.indexOf('?') < 0 ? '?' : '&') + 'key=' + encodeURIComponent(key)} : {url}}, b.o)).addTo(map);
+      } catch (e) { return fail('no WebGL'); }
+      const gl = baseLayer.getMaplibreMap();
+      let loaded = false;
+      gl.on('load', () => { loaded = true; if (res.note) toast(res.note); });
+      gl.on('error', e => { const er = (e && e.error) || {}; console.warn('TREKK map:', er.status || '', er.url || '', String(er.message || er)); });   // one tile or icon: not fatal
+      setTimeout(() => { if (!loaded && baseId === id && !gl.isStyleLoaded()) fail('timed out'); }, 20000);
+      renderLayers();
+    });
+  } else {
+    baseLayer = L.tileLayer(b.url(MTKEY), Object.assign({keepBuffer: 3, crossOrigin: false}, b.o)).addTo(map);
+    baseLayer.bringToBack();
+    let ok = 0, bad = 0;
+    baseLayer.on('tileload', () => ok++);
+    baseLayer.on('tileerror', () => { bad++; if (!b.local && !ok && bad >= 4) fail(); });
+  }
+  map.setMaxZoom(b.vector ? 17 : 16);
+  if (b.local || b.vector) { map.removeLayer(trailCase); map.removeLayer(trailLine); }   // printed on the park map; drawn inside the trail map
+  else { trailCase.addTo(map); trailLine.addTo(map); }
+  $('mtlogo').classList.toggle('on', id === 'outdoor');
+  if (!auto) try { localStorage.setItem('trekk-map-base', id); } catch (e) {}   // a fallback isn't a choice, so it isn't remembered
+  renderLayers();
+  if (!quiet) toast('Showing the ' + b.name.toLowerCase());
+}
+function limitZoom() {                       // the furthest out you can go is the whole park filling the window
+  const z = map.getBoundsZoom(corners(ALL.x0, ALL.y0, ALL.x1, ALL.y1), true);
+  map.setMinZoom(z);
+  if (map.getZoom() < z) map.setZoom(z, {animate: false});
+}
+map.setView(SHEET.getCenter(), Z(-2.5), {animate: false});
+limitZoom();
+map.fitBounds(SHEET, {animate: false});   // open on the main canyon
+window.addEventListener('resize', limitZoom);
+const at = c => ll([P[c].x, P[c].y]);
+const ghosts = L.layerGroup().addTo(map), alts = L.layerGroup().addTo(map), lines = L.layerGroup().addTo(map), marks = L.layerGroup().addTo(map), tops = L.layerGroup().addTo(map), bubbles = L.layerGroup().addTo(map);
+const preview = L.layerGroup().addTo(map), ideaLayer = L.layerGroup().addTo(map), pickLayer = L.layerGroup().addTo(map), vpLayer = L.layerGroup().addTo(map);
+const hoverDot = L.circleMarker([0, 0], {radius: 7, color: '#fff', weight: 3, fillColor: '#1D241B', fillOpacity: 1, interactive: false});
+const narrow = () => innerWidth <= 640;
+const leftW = () => narrow() ? 66 : UI.trips ? Math.min(492, innerWidth - 16) : UI.search ? 372 : 80;
+function fit(pts, maxZ) {
+  if (!pts.length) return;
+  map.fitBounds(L.latLngBounds(pts.map(ll)), {paddingTopLeft: [leftW() + 24, $('top').offsetHeight + 40], paddingBottomRight: [72, 70], maxZoom: Z(maxZ ?? -0.75), animate: true});
+}
+function frame() {
+  const m = mode();
+  if (m === 'plan' && (S.nights.length || S.end)) { let pts = []; days().forEach(d => pts = pts.concat(d.pts)); stops().forEach(c => pts.push([P[c].x, P[c].y])); fit(pts); }
+  else if (m === 'plan') { const t = tree(S.start), pts = [[P[S.start].x, P[S.start].y]]; D.camps.forEach(c => { const d = t.dist[c.c]; if (d !== undefined && d <= MAXDAY) pts.push([c.x, c.y]); }); fit(pts); }
+  else map.flyToBounds(SHEET, {duration: .6});
+}
+function frameDay(i, also) {
+  const d = days()[i]; if (!d) return;
+  let pts = (d.pts.length ? d.pts : []).concat([[P[d.a].x, P[d.a].y], [P[d.b].x, P[d.b].y]]);
+  (also || []).forEach(r => pts = pts.concat(r.pts));
+  fit(pts, 0);
+}
+
+const placed = [];
+function room(p, text, dx, big, sides) {     // a label goes right of its pin (or left, if allowed) only where nothing else is
+  const pt = map.latLngToContainerPoint(at(p.c)), w = text.length * (big ? 8 : 6.9) + 8;
+  const tries = [[pt.x + (dx || 12), pt.y - 10, 'right']];
+  if (sides) tries.push([pt.x - (dx || 12) - w, pt.y - 10, 'left']);
+  if (sides === 2) tries.push([pt.x - w / 2, pt.y - 34, 'up'], [pt.x - w / 2, pt.y + 14, 'down']);
+  for (const [x, y, side] of tries) {
+    const r = [x, y, w, 20];
+    if (!placed.some(q => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3])) { placed.push(r); return side; }
+  }
+  return '';
+}
+const POPULAR = ['TH-BA', 'TH-SK', 'TH-HER', 'TH-NK', 'TH-GV', 'TH-TAN', 'TH-SB', 'TH-NH'];
+const rank = c => { const i = POPULAR.indexOf(c); return i < 0 ? 99 : i; };
+function addMark(c, html, w, h, ax, ay, z, layer) {
+  const mk = L.marker(at(c), {icon: L.divIcon({className: 'mk', html, iconSize: [w, h], iconAnchor: [ax, ay]}), zIndexOffset: z || 0, keyboard: true, riseOnHover: true}).addTo(layer || marks);
+  const el = mk.getElement(); if (el) { el.setAttribute('aria-label', P[c].n); el.setAttribute('role', 'button'); }
+  mk.on('click', e => { L.DomEvent.stopPropagation(e); clickPlace(c); });
+  mk.on('mouseover', () => showTip(c));
+  mk.on('mouseout', hideTip);
+  return mk;
+}
+const pinSVG = color => '<svg width="34" height="42" viewBox="-17 -40 34 42"><path d="M0 0 C-4 -9 -15 -14 -15 -25 A15 15 0 1 1 15 -25 C15 -14 4 -9 0 0Z" fill="' + color + '" stroke="#fff" stroke-width="2.4"/></svg>';
+let hiDay = -1;
+function draw() {
+  lines.clearLayers(); marks.clearLayers(); tops.clearLayers(); ghosts.clearLayers(); vpLayer.clearLayers(); placed.length = 0;
+  const m = mode(), z = map.getZoom(), ds = days(), focus = hiDay >= 0 ? hiDay : RT.card ? RT.day : -1;
+  ds.forEach((d, i) => {                      // every day's other ways, faint grey: click one to use it
+    if (d.rest || d.broken || i === RT.day || RT.via || z < Z(-1.75) || !planned(i)) return;
+    const custom = (S.v[keyOf(d)] || []).length > 0;
+    routes(d.a, d.b).forEach(r => {
+      if (!custom && sameWay(r, d)) return;
+      const pts = r.pts.map(ll);
+      L.polyline(pts, {color: '#fff', weight: 7, opacity: .8, lineCap: 'round', lineJoin: 'round', interactive: false}).addTo(ghosts);
+      const g = L.polyline(pts, {color: '#8A9086', weight: 3.5, opacity: .9, lineCap: 'round', lineJoin: 'round', dashArray: '8 6', className: 'rl'}).addTo(ghosts);
+      g.on('mouseover', e => { g.setStyle({color: '#4E554B', weight: 5, dashArray: null}); tipAt(e.originalEvent.clientX + 14, e.originalEvent.clientY + 14, 'Day ' + (i + 1) + ' \u00b7 other way, ' + esc(r.name) + '<span>' + mi(r.mi) + ' mi \u00b7 ' + updn(r.up, r.dn) + ' ft \u00b7 click to use it</span>'); });
+      g.on('mouseout', () => { g.setStyle({color: '#8A9086', weight: 3.5, dashArray: '8 6'}); hideTip(); });
+      g.on('click', e => { L.DomEvent.stopPropagation(e); hideTip(); chooseRoute(r, i); });
+    });
+  });
+  ds.forEach((d, i) => (S.v[keyOf(d)] || []).forEach((q, j) => {      // points you chose to pass through
+    const mk = L.marker(ll([q.x, q.y]), {icon: L.divIcon({className: 'vp', html: '<span></span>', iconSize: [14, 14], iconAnchor: [7, 7]}), zIndexOffset: 1800}).addTo(vpLayer);
+    mk.on('mouseover', e => tipAt(e.originalEvent.clientX + 14, e.originalEvent.clientY + 14, 'Day ' + (i + 1) + ' goes along the ' + esc(q.t || 'trail') + '<span>' + (RT.card && RT.day === i ? 'Click to remove this point' : 'Click to change this day') + '</span>'));
+    mk.on('mouseout', hideTip);
+    mk.on('click', e => { L.DomEvent.stopPropagation(e); hideTip(); if (RT.card && RT.day === i) removeVia(i, j); else openRoutes(i); });
+  }));
+  ds.forEach((d, i) => {                      // white edging under every day first, so overlapping days never hide each other
+    if (d.broken || d.pts.length < 2) return;
+    const dim = focus >= 0 && focus !== i, hi = focus === i, todo = !planned(i);
+    L.polyline(d.pts.map(ll), {color: '#fff', weight: todo ? 8 : hi ? 13 : 10, opacity: todo ? .85 : dim ? .5 : .95, lineCap: 'round', lineJoin: 'round', interactive: false}).addTo(lines);
+  });
+  const drawn = [];
+  ds.forEach((d, i) => {                      // the route, a colour per day, along the trails
+    if (d.broken || d.pts.length < 2) return;
+    const dim = focus >= 0 && focus !== i, hi = focus === i, todo = !planned(i);
+    const base = {weight: todo ? 4 : hi ? 8 : 5.5, opacity: todo ? .85 : dim ? .35 : 1, lineCap: 'round', lineJoin: 'round', className: 'rl'};
+    const hook = ln => {
+      ln.on('click', e => { L.DomEvent.stopPropagation(e); if (todo) askLast(); else openRoutes(i); });
+      ln.on('mouseover', e => { if (!RT.card) tipAt(e.originalEvent.clientX + 14, e.originalEvent.clientY + 14, todo ? 'Not planned yet<span>' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + ' if this is your last night</span>' : 'Day ' + (i + 1) + '<span>Click to change the way</span>'); });
+      ln.on('mouseout', () => { if (!RT.card) hideTip(); });
+    };
+    if (todo) { hook(L.polyline(d.pts.map(ll), Object.assign({color: TODO, dashArray: '2 9', lineCap: 'round'}, base)).addTo(lines)); return; }
+    // where this day walks back over an earlier day, draw it dashed on top: both days' colours show, striped
+    const runs = []; let cur = null;
+    for (let k = 1; k < d.pts.length; k++) {
+      const [x0, y0] = d.pts[k - 1], [x1, y1] = d.pts[k], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const back = drawn.some(g => near(g, mx, my, 6));
+      if (!cur || cur.back !== back) { cur = {back, pts: [d.pts[k - 1]]}; runs.push(cur); }
+      cur.pts.push(d.pts[k]);
+    }
+    runs.forEach(r => hook(L.polyline(r.pts.map(ll), Object.assign({color: dayColor(i), dashArray: r.back ? '10 10' : d.off ? '12 9' : null}, base)).addTo(lines)));
+    drawn.push(cells(d.pts));
+  });
+  const onRoute = new Set(); ds.forEach(d => d.via.forEach(v => onRoute.add(v)));
+  const nightAt = {}; S.nights.forEach((c, i) => { (nightAt[c] = nightAt[c] || []).push(i + 1); });
+  const pinBox = (c, r) => { const q = map.latLngToContainerPoint(at(c)); placed.push([q.x - r, q.y - r, 2 * r, 2 * r]); };
+  const pe = pickEnd();
+  D.trailheads.forEach(t => { if (m !== 'plan' || pe || t.c === S.start || t.c === S.end || z >= Z(-2.25)) pinBox(t.c, t.c === S.start || t.c === S.end ? 15 : 12); });
+  if (m === 'plan') { D.camps.forEach(c => pinBox(c.c, 8)); S.nights.forEach(c => { const q = map.latLngToContainerPoint(at(c)); placed.push([q.x - 17, q.y - 42, 34, 42]); }); }
+  if (S.start) room(P[S.start], short(S.start) + (S.start === S.end ? ' · start & finish' : ''), 18, true);
+  if (S.end && S.end !== S.start) room(P[S.end], short(S.end), 18, true);
+  S.nights.forEach(c => room(P[c], P[c].n, 20, true));
+  // trailheads: all named until start and finish are set; then only those two
+  D.trailheads.slice().sort((a, b) => rank(a.c) - rank(b.c)).forEach(t => {
+    const c = t.c, isS = c === S.start, isE = c === S.end;
+    if (m === 'plan' && !pe && !isS && !isE && z < Z(-2.25)) return;
+    let cls = 'th', size = 22, label = '', big = false, side = 'right';
+    if (isS || isE) { cls += isS ? ' start' : ' end'; size = 28; big = true; label = short(c) + (isS && isE ? ' · start & finish' : ''); }
+    else if (m === 'plan' && !pe) cls += ' dim';
+    else { side = room(t, short(c), 12, false, 2); label = side ? short(c) : ''; }
+    const g = isS ? 'S' : isE ? 'F' : 'P';
+    const html = (popFor === c ? '<span class="halo"></span>' : '') + '<span class="' + cls + '">' + g + '</span>' + (label ? '<span class="lbl' + (big ? ' big' : '') + (side && side !== 'right' ? ' ' + side : '') + '">' + esc(label) + '</span>' : '');
+    addMark(c, html, size, size, size / 2, size / 2, isS || isE ? 900 : 400, isS || isE ? tops : marks);
+  });
+  if (m !== 'plan') return;
+  // campsites appear once start and finish are set; the ones on your way get a dark ring
+  D.camps.slice().sort((a, b) => onRoute.has(b.c) - onRoute.has(a.c)).forEach(cp => {
+    const c = cp.c;
+    if (nightAt[c]) return;
+    const on = onRoute.has(c), size = on ? 16 : 13;
+    const show = z >= Z(-1.5) || (on && z >= Z(-2.5));
+    const side = show ? room(cp, cp.n, 10, false, true) : '', label = side ? cp.n : '';
+    const html = (popFor === c ? '<span class="halo"></span>' : '') + '<span class="cp' + (on ? ' on' : '') + '" style="--av:' + avail(c).c + '"></span>' + (label ? '<span class="lbl' + (on ? '' : ' small') + (side === 'left' ? ' left' : '') + '">' + esc(label) + '</span>' : '');
+    addMark(c, html, size, size, size / 2, size / 2, on ? 300 : 200);
+  });
+  Object.keys(nightAt).forEach(c => {          // your nights: numbered pins in the day's colour
+    const ns = nightAt[c];
+    const na = APP ? nightAv(ns[0] - 1) : null;
+    const html = (popFor === c ? '<span class="halo"></span>' : '') + '<div class="pin">' + pinSVG(dayColor(ns[0] - 1)) + '<b>' + ns[0] + '</b>' + (ns.length > 1 ? '<i>×' + ns.length + '</i>' : '') + (na ? '<em class="pav" style="--av:' + na.av.c + '"></em>' : '') + '</div><span class="lbl big">' + esc(P[c].n) + '</span>';
+    addMark(c, html, 34, 42, 17, 40, 1000, tops);
+  });
+}
+map.on('zoomend', draw);
+map.on('click', e => {                       // a click near a pin counts as a click on it
+  const cp = map.latLngToContainerPoint(e.latlng); let best = null, bd = 30;
+  const pool = mode() === 'plan' ? D.camps.concat(D.trailheads) : D.trailheads;
+  pool.forEach(p => { const q = map.latLngToContainerPoint(at(p.c)), d = Math.hypot(q.x - cp.x, q.y - cp.y); if (d < bd) { bd = d; best = p.c; } });
+  hideMenu();
+  if (RT.via) return toast('Click one of the orange trails, or Cancel.');
+  if (best) clickPlace(best);
+  else { hidePop(); closeRoutes(); openTrips(false); }
+});
+map.on('movestart', hidePop);
+
+// ---------------------------------------------------------------- clicking places
+function clickPlace(c) {
+  if (P[c].k === 'camp' && mode() === 'plan') return S.nights.includes(c) ? showPop(c) : addNight(c);
+  if (P[c].k === 'th' && pickEnd()) return finish(c);      // nights are planned: a trailhead is where you walk out
+  showPop(c);
+}
+function addNight(c) {
+  const last = S.nights.length ? S.nights[S.nights.length - 1] : S.start;
+  if (APP && AVD.closedNodes[c]) return toast(P[c].n + ' is closed by the NPS (' + AVD.closedNodes[c] + ').');
+  if (APP && AVD.data && !AVD.data.camps[c]) return toast(P[c].n + ' isn’t a campsite you can get a permit for.');
+  const shut = APP && Object.keys(AVD.closedNodes).length ? ' that’s open (NPS closures: ' + closedWhy() + ')' : '';
+  if (!leg(last, c)) return toast('No trail' + shut + ' connects ' + short(last) + ' to ' + P[c].n + '.');
+  const keepEnd = !!S.end && !!leg(c, S.end);              // finished already: the new night goes before the walk out
+  commit(Object.assign({}, S, {nights: S.nights.concat([c]), end: keepEnd ? S.end : '', done: keepEnd}), 'Night ' + (S.nights.length + 1) + ' · ' + P[c].n);
+  if (APP && AVD.data) { const a = nightAv(S.nights.length - 1); if (a) toast('Night ' + S.nights.length + ' · ' + P[c].n + ' · ' + dlabel(a.d) + ': ' + nightWords(a.l, a.d, c), true); }
+  const i = S.nights.length - 1, d = days()[i];
+  if (d && routes(d.a, d.b).length > 1) openRoutes(i, true, true);
+}
+function finish(c) {                         // click a trailhead after your nights: that's the finish, the trip is planned
+  if (mode() !== 'plan' || !S.nights.length) return;
+  const last = S.nights[S.nights.length - 1];
+  if (!leg(last, c)) return toast('No trail from ' + short(last) + ' to ' + short(c) + '.');
+  commit(Object.assign({}, S, {end: c, done: true}), 'Finish: ' + short(c) + (c === S.start ? ' (loop)' : ''));
+  frame();
+  const i = days().length - 1, d = days()[i];
+  if (d && !d.rest && routes(d.a, d.b).length > 1) openRoutes(i, true, true);
+}
+let popFor = '';
+function showPop(c) {
+  const p = P[c], m = mode(); popFor = c; let h = '';
+  hideTip();
+  if (p.k === 'th') {
+    const d = S.start && S.start !== c ? tree(S.start).dist[c] : undefined;
+    h = '<h3>' + esc(p.n) + '</h3><p>' + (p.e ? fmt(p.e) + ' ft · ' : '') + 'Trailhead' + (d !== undefined ? ' · ' + mi(d) + ' trail mi from ' + esc(short(S.start)) : '') + '</p><div class="acts">';
+    if (m === 'start') h += '<button class="btn" data-a="start">Start here</button>';
+    else if (!S.nights.length) h += c === S.start ? '<button class="btn ghost" data-a="clearstart">Pick a different start</button>' : '<button class="btn ghost" data-a="start">Start here instead</button>';
+    else {
+      if (c !== S.end) h += '<button class="btn' + (S.end ? ' ghost' : '') + '" data-a="end">' + (S.end ? 'Finish here instead' : 'Finish here') + '</button>';
+      if (c !== S.start) h += '<button class="btn ghost" data-a="start">Start here instead</button>';
+    }
+    h += '</div>';
+  } else {
+    const ns = S.nights.map((x, i) => x === c ? i + 1 : 0).filter(Boolean);
+    h = '<h3>' + esc(p.n) + '</h3><p>' + (p.e ? fmt(p.e) + ' ft · ' : '') + 'Night ' + ns.join(', ') + '</p><div class="acts">' +
+      '<button class="btn" data-a="again">Stay another night here</button><button class="btn ghost" data-a="remove">Remove from trip</button></div>';
+  }
+  const pop = $('pop'); pop.innerHTML = h; pop.style.display = 'block';
+  const pt = map.latLngToContainerPoint(at(c)), w = pop.offsetWidth, hh = pop.offsetHeight;
+  let x = pt.x + 22, y = pt.y - hh / 2;
+  if (x + w > innerWidth - 12) x = pt.x - w - 22;
+  y = Math.max(12, Math.min(innerHeight - hh - 12, y));
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+  draw();
+  const b = pop.querySelector('button'); if (b) b.focus({preventScroll: true});
+}
+function hidePop() { if (!popFor) return; popFor = ''; $('pop').style.display = 'none'; draw(); }
+$('pop').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, c = popFor;
+  if (a === 'start') {
+    const keep = S.nights.length > 0 && S.nights.every((x, i) => leg(i ? S.nights[i - 1] : c, x));
+    const end = keep && S.end ? S.end : '';
+    commit({start: c, end, nights: keep ? S.nights : [], r: S.r, done: !!end}, 'Start: ' + short(c));
+    frame();
+  } else if (a === 'end') { hidePop(); finish(c); }
+  else if (a === 'clearstart') { commit({start: '', end: '', nights: []}); frame(); }
+  else if (a === 'remove') { const i = S.nights.lastIndexOf(c); commit(Object.assign({}, S, {nights: S.nights.filter((x, j) => j !== i)}), 'Removed ' + P[c].n); }
+  else if (a === 'again') { const i = S.nights.lastIndexOf(c), n = S.nights.slice(); n.splice(i + 1, 0, c); commit(Object.assign({}, S, {nights: n}), 'Rest day at ' + P[c].n); }
+});
+
+// hover: just the miles and the climb from your last stop, and a dotted preview of the way
+function showTip(c) {
+  if (popFor) return;
+  const p = P[c], m = mode(), pt = map.latLngToContainerPoint(at(c));
+  if (p.k === 'camp' && m === 'plan') {
+    const i = S.nights.indexOf(c), inTrip = i >= 0;
+    const from = inTrip ? (i ? S.nights[i - 1] : S.start) : (S.nights.length ? S.nights[S.nights.length - 1] : S.start);
+    const l = leg(from, c), n = inTrip ? i + 1 : S.nights.length + 1;
+    let h = '<b class="tn">' + esc(p.n) + '</b>' + (l ? '<div class="tm"><b' + (l.mi > MAXDAY ? ' class="long"' : '') + '>' + mi(l.mi) + ' mi</b><em>' + updn(l.up, l.dn) + ' ft</em></div>' : '<span>No trail from your last stop</span>');
+    if (APP) h += appTip(c, n - 1, inTrip);
+    tipAt(pt.x + 16, pt.y - 22, h, true);
+    preview.clearLayers();
+    if (l && !inTrip && l.pts.length > 1) {
+      const ln = l.pts.map(ll);
+      L.polyline(ln, {color: '#fff', weight: 9, opacity: .9, lineCap: 'round', interactive: false}).addTo(preview);
+      L.polyline(ln, {color: dayColor(n - 1), weight: 4.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(preview);
+    }
+    return;
+  }
+  if (p.k === 'th' && pickEnd()) {
+    const last = S.nights[S.nights.length - 1], l = leg(last, c), n = S.nights.length;
+    const h = '<b class="tn">' + esc(p.n) + '</b>' + (l ? '<div class="tm"><b' + (l.mi > MAXDAY ? ' class="long"' : '') + '>' + mi(l.mi) + ' mi</b><em>' + updn(l.up, l.dn) + ' ft</em></div><span>Click to finish here' + (c === S.start ? ' (loop)' : '') + '</span>' : '<span>No trail from ' + esc(short(last)) + '</span>');
+    tipAt(pt.x + 16, pt.y - 22, h, true);
+    preview.clearLayers();
+    if (l && l.pts.length > 1) {
+      const ln = l.pts.map(ll);
+      L.polyline(ln, {color: '#fff', weight: 9, opacity: .9, lineCap: 'round', interactive: false}).addTo(preview);
+      L.polyline(ln, {color: dayColor(n), weight: 4.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(preview);
+    }
+    return;
+  }
+  let hint = '';
+  if (p.k === 'th') hint = m === 'start' ? 'Click to start here' : c === S.start ? 'Your start' : c === S.end ? 'Your finish' : 'Trailhead';
+  else hint = 'Pick a start first';
+  tipAt(pt.x + 16, pt.y + 14, esc(p.n) + '<span>' + hint + '</span>');
+}
+function tipAt(x, y, html, card) {
+  const t = $('tip'); t.innerHTML = html; t.classList.toggle('card', !!card); t.style.display = 'block';
+  if (x + t.offsetWidth > innerWidth - 8) x = Math.max(8, x - t.offsetWidth - 32);
+  t.style.left = x + 'px'; t.style.top = Math.max(8, Math.min(innerHeight - t.offsetHeight - 8, y)) + 'px';
+}
+function hideTip() { $('tip').style.display = 'none'; preview.clearLayers(); }
+let tt;
+function toast(msg, withUndo) {
+  const t = $('toast'); t.innerHTML = '<span>' + esc(msg) + '</span>' + (withUndo ? '<button type="button" id="undo">Undo</button>' : '');
+  t.style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 4200);
+  const u = $('undo'); if (u) u.onclick = () => { t.style.display = 'none'; undo(); };
+}
+function goTo(c, then) {                     // bring a place into view, then act on it as if it were clicked
+  const pt = map.latLngToContainerPoint(at(c));
+  const inView = pt.x > leftW() + 20 && pt.x < innerWidth - 80 && pt.y > $('top').offsetHeight + 30 && pt.y < innerHeight - 60;
+  if (inView && map.getZoom() >= Z(-1.75)) return then();
+  map.once('moveend', () => setTimeout(then, 80));
+  map.flyTo(at(c), Math.max(map.getZoom(), Z(-1)), {duration: .7});
+}
+
+// ---------------------------------------------------------------- choosing the way for a day: other ways in grey, and points to pass through
+const RT = {day: -1, hover: -1, card: false, via: false};
+const keyOf = d => d.a + '>' + d.b;
+function openRoutes(i, card = true, gentle = false) {
+  const d = days()[i];
+  if (!d || d.rest || d.broken) return;
+  if (!planned(i)) return askLast();
+  RT.day = i; RT.hover = -1; RT.card = card; RT.via = false;
+  if (card) { openTrips(false); hideTip(); }
+  renderRoutes();
+  if (!card) return;
+  const all = routes(d.a, d.b).reduce((a, r) => a.concat(r.pts), d.pts.slice());
+  const b = L.latLngBounds(all.map(ll)), view = map.getBounds(), top = $('top').offsetHeight + 30;
+  const inside = view.contains(b) && all.every(p => map.latLngToContainerPoint(ll(p)).y > top);
+  if (!gentle || !inside) frameDay(i, routes(d.a, d.b));
+}
+function closeRoutes(quiet) {
+  if (RT.day < 0) return;
+  RT.day = -1; RT.hover = -1; RT.card = false; RT.via = false;
+  alts.clearLayers(); bubbles.clearLayers(); pickLayer.clearLayers();
+  $('map').classList.remove('picking');
+  $('routes').classList.remove('on'); $('routes').innerHTML = '';
+  if (!quiet) { renderBar(); renderGuide(); draw(); }
+}
+function setWay(i, path, vias, msg) {        // keep a way for day i: a path of trail points, or nothing for the suggested way
+  const d = days()[i]; if (!d) return;
+  const k = keyOf(d), r = Object.assign({}, S.r), v = Object.assign({}, S.v);
+  if (path) r[k] = path; else delete r[k];
+  if (vias && vias.length) v[k] = vias; else delete v[k];
+  const card = RT.card;
+  commit(Object.assign({}, S, {r, v}), msg, true);
+  RT.day = i; RT.card = card; RT.via = false; renderRoutes();
+}
+function chooseRoute(way, i = RT.day) {
+  const d = days()[i]; if (!d) return;
+  const best = routes(d.a, d.b)[0];
+  setWay(i, way === best ? null : way.base ? ['@link'] : way.net.slice(), null, 'Day ' + (i + 1) + ' now goes ' + (way === best ? 'the suggested way' : way.name));
+}
+
+// shortest way over the named trail points, from any of `from` to any of `to`, never through a trailhead
+function netPath(from, to) {
+  const dist = {}, prev = {}, q = [], goal = new Set(to);
+  from.forEach(k => { dist[k] = 0; q.push([0, k]); });
+  while (q.length) {
+    q.sort((x, y) => x[0] - y[0]);
+    const [m, u] = q.shift();
+    if (m > dist[u]) continue;
+    if (goal.has(u)) { const p = [u]; while (prev[p[0]] !== undefined) p.unshift(prev[p[0]]); return {p, m}; }
+    if (!from.includes(u) && NN[u] && NN[u][5] === 'trailhead') continue;
+    (nadj[u] || []).forEach(({to: v, e}) => { const nm = m + e.mi; if (nm < (dist[v] ?? 1e9)) { dist[v] = nm; prev[v] = u; q.push([nm, v]); } });
+  }
+  return null;
+}
+const edgeOf = (x, y) => NE[x + '|' + y] || NE[y + '|' + x];
+function routeThrough(a, b, vias) {          // the shortest way from a to b that walks each chosen stretch of trail, in order
+  let cur = nodesOf(a), path = [];
+  const end = nodesOf(b);
+  for (let j = 0; j < vias.length; j++) {
+    const [u, v] = vias[j].e, next = j + 1 < vias.length ? vias[j + 1].e : end;
+    let best = null;
+    [[u, v], [v, u]].forEach(([x, y]) => {
+      const p1 = netPath(cur, [x]); if (!p1) return;
+      const p2 = netPath([y], next), tot = p1.m + edgeOf(x, y).mi + (p2 ? p2.m : 1e6);
+      if (!best || tot < best.tot) best = {tot, seg: p1.p.concat([y]), at: y};
+    });
+    if (!best) return null;
+    path = path.length ? path.concat(best.seg.slice(1)) : best.seg;
+    cur = [best.at];
+  }
+  const last = netPath(cur, end); if (!last) return null;
+  return path.length ? path.concat(last.p.slice(1)) : last.p;
+}
+function addVia(e, x, y) {
+  const i = RT.day, d = days()[i]; if (!d) return;
+  const k = keyOf(d), vias = (S.v[k] || []).filter(q => edgeOf(...q.e) !== e);
+  vias.push({e: [e.a, e.b], x, y, t: e.t || ''});
+  const s = sample(d.pts, 6);                  // keep the points in the order you'd walk past them today
+  const pos = q => { let bi = 0, bd = 1e9; s.forEach((p, j) => { const dd = Math.hypot(p[0] - q.x, p[1] - q.y); if (dd < bd) { bd = dd; bi = j; } }); return bi; };
+  vias.sort((p, q) => pos(p) - pos(q));
+  const path = routeThrough(d.a, d.b, vias);
+  if (!path) return toast('There’s no way through there without passing a trailhead.');
+  const same = routes(d.a, d.b).find(r => (r.nodes || []).join('|') === path.join('|'));
+  if (same) return chooseRoute(same, i);        // that's one of the ways already on offer: just use it
+  setWay(i, path, vias, 'Day ' + (i + 1) + ' now goes ' + (e.t ? 'along the ' + e.t : 'that way'));
+}
+function removeVia(i, j) {
+  const d = days()[i]; if (!d) return;
+  const vias = (S.v[keyOf(d)] || []).filter((q, n) => n !== j);
+  if (!vias.length) return setWay(i, null, null, 'Day ' + (i + 1) + ' is back to the suggested way');
+  const path = routeThrough(d.a, d.b, vias);
+  setWay(i, path, vias, 'Removed that point');
+}
+function startPicking(on) {                  // click any trail to walk it
+  RT.via = on;
+  pickLayer.clearLayers();
+  $('map').classList.toggle('picking', on);
+  if (on) {
+    Object.values(NE).forEach(e => {
+      if (e.p.length < 2 || e.o) return;
+      const pts = e.p.map(ll);
+      L.polyline(pts, {color: '#fff', weight: 8, opacity: .7, lineCap: 'round', lineJoin: 'round', interactive: false}).addTo(pickLayer);
+      const vis = L.polyline(pts, {color: '#E07B1F', weight: 4.5, opacity: .9, lineCap: 'round', lineJoin: 'round', interactive: false}).addTo(pickLayer);
+      const hit = L.polyline(pts, {color: '#C27A35', weight: 18, opacity: 0, className: 'rl'}).addTo(pickLayer);
+      hit.on('mouseover', ev => { vis.setStyle({weight: 8, opacity: 1, color: '#B5530A'}); tipAt(ev.originalEvent.clientX + 14, ev.originalEvent.clientY + 14, esc(e.t || 'Trail') + '<span>' + esc(nodeName(e.a)) + ' – ' + esc(nodeName(e.b)) + ' · click to go this way</span>'); });
+      hit.on('mouseout', () => { vis.setStyle({weight: 4.5, opacity: .9, color: '#E07B1F'}); hideTip(); });
+      hit.on('click', ev => {
+        L.DomEvent.stopPropagation(ev); hideTip();
+        const [px, py] = toPx(ev.latlng);   // the clicked spot, in sheet px
+        let best = e.p[0], bd = 1e9;
+        sample(e.p, 4).forEach(q => { const dd = Math.hypot(q[0] - px, q[1] - py); if (dd < bd) { bd = dd; best = q; } });
+        addVia(e, best[0], best[1]);
+      });
+    });
+  }
+  renderRoutes(true);
+}
+function renderRoutes(keepPick) {
+  const box = $('routes'), ds = days(), i = RT.day, d = ds[i];
+  alts.clearLayers(); bubbles.clearLayers();
+  if (!keepPick && !RT.via) pickLayer.clearLayers();
+  if (!d) { closeRoutes(); return; }
+  const rs = routes(d.a, d.b), c = dayColor(i), vias = S.v[keyOf(d)] || [], custom = vias.length > 0;
+  const canPick = nodesOf(d.a).length && nodesOf(d.b).length;
+  if (RT.card) {
+    let h = '<div class="rh"><div><b>Day ' + (i + 1) + ' · ' + esc(short(d.a)) + ' → ' + esc(short(d.b)) + '</b><span>' +
+      (RT.via ? 'Click any orange trail on the map to walk it today.' : rs.length > 1 || custom ? 'The suggested way is first. Click another to use it.' : 'Only one way on the map’s trails. You can still pick a trail to walk.') +
+      '</span></div><button type="button" class="xb" data-close aria-label="Close">' + IC.x + '</button></div>';
+    if (custom) {
+      const bt = backtrack(i, d, ds);
+      h += '<button type="button" class="ro sel" style="--c:' + c + '" aria-pressed="true"><i class="sw"></i><span class="t"><b>Your way</b><span>' + mi(d.mi) + ' mi · ' + updn(d.up, d.dn) + ' ft</span></span>' +
+        (bt.day >= 0 ? '<span class="nt bk">Retraces day ' + (bt.day + 1) + ' · ' + mi(bt.mi) + ' mi</span>' : ds.length > 1 ? '<span class="nt ok">No backtracking</span>' : '') + '<span class="ck">' + IC.check + '</span></button>' +
+        '<div class="vias">' + vias.map((q, j) => '<span class="via">' + IC.pin + esc(q.t || 'Trail') + '<button type="button" data-unvia="' + j + '" aria-label="Remove this point">' + IC.x + '</button></span>').join('') + '</div>';
+    }
+    rs.forEach((r, k) => {
+      const sel = !custom && sameWay(r, d), bt = backtrack(i, r, ds);
+      h += '<button type="button" class="ro' + (sel ? ' sel' : '') + '" data-k="' + k + '" style="--c:' + c + '" aria-pressed="' + sel + '"><i class="sw"></i>' +
+        '<span class="t"><b>' + (k === 0 ? 'Suggested · ' : '') + esc(r.name) + '</b><span>' + mi(r.mi) + ' mi · ' + updn(r.up, r.dn) + ' ft</span></span>' +
+        (bt.day >= 0 ? '<span class="nt bk">Retraces day ' + (bt.day + 1) + ' · ' + mi(bt.mi) + ' mi</span>' : ds.length > 1 ? '<span class="nt ok">No backtracking</span>' : '') +
+        '<span class="ck">' + (sel ? IC.check : '') + '</span></button>';
+    });
+    if (canPick) h += '<div class="rf"><button type="button" class="btn ' + (RT.via ? '' : 'ghost') + '" data-pick>' + (RT.via ? 'Cancel' : IC.plus + ' Pass through a trail') + '</button>' +
+      (custom ? '<button type="button" class="btn ghost" data-reset>Use the suggested way</button>' : '') + '</div>';
+    box.innerHTML = h; box.classList.add('on');
+  } else { box.classList.remove('on'); box.innerHTML = ''; }
+  renderGuide();
+  // map: the other ways in grey under your route, each with a bubble you can click
+  rs.forEach((r, k) => {
+    const sel = !custom && sameWay(r, d), hv = RT.hover === k;
+    if (!sel) {
+      const pts = r.pts.map(ll);
+      L.polyline(pts, {color: '#fff', weight: hv ? 12 : 10, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false}).addTo(alts);
+      const g = L.polyline(pts, {color: hv ? '#4E554B' : '#7E857A', weight: hv ? 7 : 6, opacity: RT.via ? .45 : 1, lineCap: 'round', lineJoin: 'round', className: 'rl', interactive: !RT.via}).addTo(alts);
+      g.on('click', e => { L.DomEvent.stopPropagation(e); chooseRoute(r, i); });
+      g.on('mouseover', () => { RT.hover = k; hoverRow(k); });
+      g.on('mouseout', () => { RT.hover = -1; hoverRow(-1); });
+    }
+    if (rs.length < 2 && !custom) return;
+    // the bubble sits where this way is furthest from the others, so each one is easy to tell apart
+    const others = rs.filter(o => o !== r).map(o => o.cells), s = sample(r.pts, 12);
+    let spot = s[Math.floor(s.length / 2)], far = -1;
+    if (others.length) s.forEach(([x, y]) => { if (others.every(o => !near(o, x, y, 14))) { const dd = Math.min(...rs.filter(o => o !== r).map(o => Math.min(...sample(o.pts, 40).map(q => Math.hypot(q[0] - x, q[1] - y))))); if (dd > far) { far = dd; spot = [x, y]; } } });
+    const lab = sel ? mi(r.mi) + ' mi' : mi(r.mi) + ' mi', sub = sel ? 'Your way' : (r.mi > d.mi ? '+' + mi(r.mi - d.mi) + ' mi' : r.mi < d.mi ? mi(d.mi - r.mi) + ' mi shorter' : 'same length');
+    const bub = L.marker(ll(spot), {icon: L.divIcon({className: 'bub' + (sel ? ' sel' : ''), html: '<div style="--c:' + c + '"><b>' + lab + '</b><span>' + sub + '</span></div>', iconSize: [0, 0]}), zIndexOffset: sel ? 2000 : 1500}).addTo(bubbles);
+    bub.getElement().style.setProperty('--c', c);
+    bub.on('click', e => { L.DomEvent.stopPropagation(e); if (!sel) chooseRoute(r, i); });
+  });
+  if (custom) {                               // your own way gets its bubble too
+    const s = sample(d.pts, 12), spot = s[Math.floor(s.length / 2)];
+    const bub = L.marker(ll(spot), {icon: L.divIcon({className: 'bub sel', html: '<div style="--c:' + c + '"><b>' + mi(d.mi) + ' mi</b><span>Your way</span></div>', iconSize: [0, 0]}), zIndexOffset: 2000}).addTo(bubbles);
+    bub.getElement().style.setProperty('--c', c);
+  }
+  renderBar(); draw();
+}
+function hoverRow(k) {
+  document.querySelectorAll('#routes .ro[data-k]').forEach(b => b.style.background = +b.dataset.k === k ? 'var(--sunk)' : '');
+  alts.eachLayer(l => { if (l.options.className === 'rl') l.setStyle({color: '#7E857A', weight: 6}); });
+  if (k >= 0 && RT.day >= 0) {
+    let n = 0; const d = days()[RT.day], rs = routes(d.a, d.b), custom = (S.v[keyOf(d)] || []).length > 0;
+    alts.eachLayer(l => { if (l.options.className === 'rl') { const r = rs.filter(x => custom || !sameWay(x, d))[n++]; if (r && rs.indexOf(r) === k) l.setStyle({color: '#4E554B', weight: 7}); } });
+  }
+}
+$('routes').addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) return closeRoutes();
+  if (e.target.closest('[data-pick]')) return startPicking(!RT.via);
+  if (e.target.closest('[data-reset]')) return setWay(RT.day, null, null, 'Day ' + (RT.day + 1) + ' is back to the suggested way');
+  const u = e.target.closest('[data-unvia]'); if (u) return removeVia(RT.day, +u.dataset.unvia);
+  const b = e.target.closest('.ro[data-k]'); if (!b) return;
+  const d = days()[RT.day], r = routes(d.a, d.b)[+b.dataset.k], custom = (S.v[keyOf(d)] || []).length > 0;
+  if (r && (custom || !sameWay(r, d))) chooseRoute(r);
+});
+$('routes').addEventListener('mouseover', e => { const b = e.target.closest('.ro[data-k]'); if (b) hoverRow(+b.dataset.k); });
+$('routes').addEventListener('mouseleave', () => hoverRow(-1));
+
+// ---------------------------------------------------------------- search (tucked away until you want it)
+let results = [], sel = 0;
+function openSearch(on) {
+  UI.search = on;
+  $('search').classList.toggle('open', on);
+  if (on) { openTrips(false); $('sq').value = ''; renderResults(); setTimeout(() => $('sq').focus(), 30); hidePop(); hideMenu(); }
+  else { $('sres').classList.remove('has'); $('sq').blur(); }
+  layout();
+}
+function hl(name, ql) {
+  const i = ql ? name.toLowerCase().indexOf(ql) : -1;
+  return i < 0 ? esc(name) : esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + ql.length)) + '</mark>' + esc(name.slice(i + ql.length));
+}
+function resInfo(c) {
+  const p = P[c], m = mode();
+  if (p.k === 'th') {
+    if (pickEnd()) { const last = S.nights[S.nights.length - 1], l = leg(last, c); return l ? [mi(l.mi) + ' mi from ' + short(last) + ' · finish here', false] : ['No trail from ' + short(last), true]; }
+    return ['Trailhead' + (p.e ? ' · ' + fmt(p.e) + ' ft' : '') + (c === S.start ? ' · your start' : c === S.end ? ' · your finish' : ''), false];
+  }
+  if (m !== 'plan') return ['Campsite · add after you pick a start', true];
+  if (S.nights.includes(c)) return ['In your trip', false];
+  const last = S.nights.length ? S.nights[S.nights.length - 1] : S.start, l = leg(last, c);
+  return [l ? mi(l.mi) + ' mi · ' + updn(l.up, l.dn) + ' ft' : 'No trail from ' + short(last), false];
+}
+function renderResults() {
+  const ql = $('sq').value.trim().toLowerCase(), m = mode(), box = $('sres');
+  let groups = [];
+  if (!ql) {
+    if (m === 'plan') {
+      const on = []; days().forEach(d => d.via.forEach(v => { if (!on.includes(v) && !S.nights.includes(v)) on.push(v); }));
+      groups.push(['Campsites on your way', on.slice(0, 7)]);
+    } else groups.push(['Popular trailheads', POPULAR.filter(c => P[c] && c !== S.start)]);
+  } else {
+    const score = c => { const n = P[c].n.toLowerCase(), s = short(c).toLowerCase(); return n.startsWith(ql) || s.startsWith(ql) ? 0 : n.includes(' ' + ql) ? 1 : n.includes(ql) || c.toLowerCase() === ql ? 2 : 9; };
+    const th = D.trailheads.map(t => t.c).filter(c => score(c) < 9).sort((a, b) => score(a) - score(b) || P[a].n.localeCompare(P[b].n));
+    const cp = D.camps.map(t => t.c).filter(c => score(c) < 9).sort((a, b) => score(a) - score(b) || P[a].n.localeCompare(P[b].n));
+    const tg = ['Trailheads', th.slice(0, 6)], cg = ['Campsites', cp.slice(0, 8)];
+    groups = (m === 'plan' ? [cg, tg] : [tg, cg]).filter(g => g[1].length);
+  }
+  results = [];
+  let h = '';
+  groups.forEach(([cap, list]) => {
+    if (!list.length) return;
+    h += '<div class="rcap">' + cap + '</div>';
+    list.forEach(c => {
+      const [sub, dis] = resInfo(c), i = results.length; results.push(c);
+      h += '<button type="button" role="option" class="res' + (dis ? ' dis' : '') + (i === sel ? ' sel' : '') + '" data-i="' + i + '"><span class="ic">' + (P[c].k === 'th' ? '<span class="sq"></span>' : '<span class="dot" style="--av:' + avail(c).c + '"></span>') + '</span><span class="t"><b>' + hl(P[c].n, ql) + '</b><span>' + esc(sub) + '</span></span></button>';
+    });
+  });
+  if (ql && !results.length) h = '<div class="rcap" style="text-transform:none;letter-spacing:0;font-size:13px;padding:10px">Nothing called “' + esc(ql) + '”</div>';
+  if (sel >= results.length) sel = 0;
+  box.innerHTML = h; box.classList.toggle('has', !!h);
+}
+function pick(c) {
+  openSearch(false);
+  if (P[c].k === 'camp' && mode() !== 'plan') { map.flyTo(at(c), Math.max(map.getZoom(), Z(-1)), {duration: .7}); toast('Pick a start and a finish trailhead first, then add campsites.'); return; }
+  goTo(c, () => clickPlace(c));
+}
+$('sbtn').addEventListener('click', () => openSearch(!UI.search));
+$('sclose').addEventListener('click', () => openSearch(false));
+$('sq').addEventListener('input', () => { sel = 0; renderResults(); });
+$('sq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!results.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length; renderResults(); const s = $('sres').querySelector('.sel'); if (s) s.scrollIntoView({block: 'nearest'}); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (results[sel]) pick(results[sel]); }
+  else if (e.key === 'Escape') { e.stopPropagation(); openSearch(false); }
+});
+$('sres').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(results[+b.dataset.i]); });
+
+// ---------------------------------------------------------------- inside the TREKK app: your dates, your group, real permits
+// The search (dates, group) comes with the page (window.TREKK_APP). /api/map/avail gives every campsite's permit state for
+// every night of the search window (one letter a night), the release dates, NPS closures, zones and water;
+// /api/map/trips gives the trips that work for the search, from the same engine as the rest of TREKK.
+const DAYMS = 864e5;
+const dnum = iso => iso ? Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DAYMS : null;
+const diso = n => new Date(n * DAYMS).toISOString().slice(0, 10);
+const dlabel = (n, wd = true) => new Date(n * DAYMS).toLocaleDateString('en-US', Object.assign({month: 'short', day: 'numeric', timeZone: 'UTC'}, wd ? {weekday: 'short'} : {})).replace(',', '');
+const drange = (a, b) => { const A = new Date(a * DAYMS), B = new Date(b * DAYMS); return A.getUTCMonth() === B.getUTCMonth() ? dlabel(a, false) + '–' + B.getUTCDate() : dlabel(a, false) + ' – ' + dlabel(b, false); };
+const LET = {o: 'open', l: 'few', x: 'full', u: 'later', w: 'walk', c: 'closed', n: 'none'};
+const RANKL = 'olxuwcn';                      // best first
+const okL = l => l && l !== 'c' && l !== 'n' && l !== '?';
+const openL = l => l === 'o' || l === 'l';
+const AVD = {data: null, err: false, trips: null, tripsErr: false, closedNodes: {}, closedSteps: {}};
+let CHS = APP && APP.preset && APP.preset.bt ? dnum(APP.preset.bt) : null;   // the start date you picked (flexible dates)
+const W0D = APP ? dnum(APP.first) : 0, W1D = APP ? dnum(APP.last) : 0, EXD = APP && APP.exact ? dnum(APP.exact) : null;
+function letter(c, d) {                       // a campsite's permit state on night d (a day number), for your group
+  const A = AVD.data; if (!A || !P[c] || P[c].k !== 'camp') return '?';
+  if (AVD.closedNodes[c]) return 'c';
+  const row = A.camps[c]; if (!row) return 'n';
+  const i = d - dnum(A.d0);
+  return i >= 0 && i < row.length ? row[i] : 'u';
+}
+const bestOf = ls => ls.reduce((b, l) => RANKL.indexOf(l) < RANKL.indexOf(b) ? l : b, 'n');
+function startsFor(n) {                       // start dates in your window for a trip of n nights (exact dates: just the one)
+  if (EXD !== null) return [EXD];
+  const out = []; for (let s = W0D; s + n <= W1D; s++) out.push(s);
+  return out;
+}
+function poolFor(k) {                         // start dates that work with the first k nights you've picked (all open first)
+  if (CHS !== null && EXD === null && S.nights.length) return [CHS];
+  const ns = S.nights.slice(0, k), ss = startsFor(k + 1).filter(s => ns.every((c, i) => okL(letter(c, s + i))));
+  const all = ss.filter(s => ns.every((c, i) => openL(letter(c, s + i))));
+  return all.length ? all : ss;
+}
+function pinLetter(c, k) { const ss = poolFor(k); return ss.length ? bestOf(ss.map(s => letter(c, s + k))) : 'n'; }
+function rate(s, ns = S.nights) {             // one start date for the trip: each night's letter and what they add up to
+  const ls = ns.map((c, k) => letter(c, s + k));
+  return {s, ls, open: ls.filter(openL).length, full: ls.filter(l => l === 'x').length, later: ls.filter(l => l === 'u').length,
+    walk: ls.filter(l => l === 'w').length, bad: ls.some(l => !okL(l)), few: ls.filter(l => l === 'l').length};
+}
+const better = (a, b) => (a.bad - b.bad) || (b.open - a.open) || (a.full - b.full) || (a.later - b.later) || (a.few - b.few) || (a.s - b.s);
+function tripStart() {                        // the start date the trip is shown for
+  const n = S.nights.length;
+  if (EXD !== null) return EXD;
+  if (!n) return CHS;
+  if (CHS !== null && CHS >= W0D && CHS + n <= W1D + 1) return CHS;
+  const rs = startsFor(n).map(s => rate(s)).sort(better);
+  return rs.length ? rs[0].s : W0D;
+}
+function tripState(r) {                       // the permit state, as the trip page will see it
+  if (!r || !S.nights.length) return '';
+  if (r.bad) return 'closed';
+  if (AVD.data && r.s < dnum(AVD.data.cutoff)) return 'walkup';
+  if (r.later) return 'later';
+  if (r.full || r.walk) return 'watch';
+  return 'book';
+}
+function appPin(c) {                          // the colour of a campsite: its state on the night you're picking now
+  if (!AVD.data) return AV.wait;
+  if (AVD.closedNodes[c]) return AV.closed;
+  return AV[LET[pinLetter(c, S.nights.length)]] || AV.none;
+}
+function nightAv(i) {                         // night i of your trip, for the date it's shown for
+  if (!AVD.data) return null;
+  const s = tripStart(); if (s === null || s === undefined) return null;
+  const l = letter(S.nights[i], s + i);
+  return {l, av: AV[LET[l]] || AV.none, d: s + i};
+}
+const relFor = d => AVD.data && AVD.data.release[diso(d).slice(0, 7)];
+function nightWords(l, d, c) {                // plain words for one night's state
+  const A = AVD.data, r = relFor(d);
+  if (l === 'o') return 'Open · 2+ sites for ' + ppl(A.group);
+  if (l === 'l') return 'Open · 1 site left';
+  if (l === 'x') return 'Full · we can alert you if a spot opens';
+  if (l === 'u') return r ? 'Not released yet · opens to everyone ' + r.public : 'Not released yet';
+  if (l === 'w') return 'Walk-up only · not bookable online';
+  if (l === 'c') return AVD.closedNodes[c] ? 'Closed by the NPS (' + AVD.closedNodes[c] + ')' : 'Closed on Recreation.gov';
+  return 'Not bookable on Recreation.gov';
+}
+function loadAvail() {
+  fetch('/api/map/avail?' + APP.qs, {credentials: 'same-origin'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(A => {
+    AVD.data = A; AVD.err = false;
+    applyClosures(A.closed || {nodes: {}, steps: []});
+    if (IDEAS.length) setIdeas(IDEAS, true);   // closures change the drawn ways
+    renderLegend(); renderAll();
+  }).catch(() => { AVD.err = true; toast('Couldn’t load campsite availability. Check your connection and reload.'); renderAll(); });
+}
+function loadTrips() {
+  AVD.trips = null; AVD.tripsErr = false; if (UI.trips) renderIdeas();
+  fetch('/api/map/trips?' + APP.qs, {credentials: 'same-origin'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(T => {
+    AVD.trips = T; setIdeas(T.trips.filter(x => [x.s, x.e].concat(x.n).every(c => P[c])));
+    if (UI.trips) renderIdeas();
+  }).catch(() => { AVD.tripsErr = true; if (UI.trips) renderIdeas(); });
+}
+// NPS closures: the routing never walks a closed trail or stays at a closed campsite (same blocks the search uses)
+const ADJ0 = Object.assign({}, adj), NADJ0 = Object.assign({}, nadj);
+function applyClosures(cl) {
+  AVD.closedNodes = cl.nodes || {};
+  AVD.closedSteps = {}; (cl.steps || []).forEach(([a, b, why]) => { AVD.closedSteps[a + '|' + b] = AVD.closedSteps[b + '|' + a] = why; });
+  const shut = nodes => nodes.some((k, i) => AVD.closedNodes[k] || (i && AVD.closedSteps[nodes[i - 1] + '|' + k]));
+  Object.keys(adj).forEach(k => delete adj[k]);
+  Object.keys(ADJ0).forEach(k => { const es = ADJ0[k].filter(e => !shut(e.L.r || [e.L.a, e.L.b])); if (es.length) adj[k] = es; });
+  Object.keys(nadj).forEach(k => delete nadj[k]);
+  Object.keys(NADJ0).forEach(k => { const es = NADJ0[k].filter(x => !AVD.closedNodes[x.to] && !AVD.closedNodes[k] && !AVD.closedSteps[k + '|' + x.to]); if (es.length) nadj[k] = es; });
+  [DJ, seqCache, netCache, routeCache].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+}
+const closedWhy = () => Object.values(AVD.closedNodes)[0] || '';
+function renderLegend() {
+  if (!APP || !AVD.data) return;
+  const has = l => Object.values(AVD.data.camps).some(r => r.includes(l));
+  const dot = (c, t) => '<span><span class="dot" style="--av:' + c + '"></span>' + t + '</span>';
+  $('legend').innerHTML = '<span><span class="sq" style="width:14px;height:14px"></span>Trailhead</span>' + dot(AV.open.c, '2+ open') + dot(AV.few.c, '1 left') + dot(AV.full.c, 'Full') +
+    (has('u') ? dot(AV.later.c, 'Not released') : '') + dot(AV.closed.c, 'Closed') +
+    '<span><span style="width:22px;height:3px;display:inline-block;background:repeating-linear-gradient(90deg,#3E3A33 0 5px,transparent 5px 8.5px)"></span>Trail</span>';
+  $('legend').title = 'Campsite permits for ' + ppl(AVD.data.group) + ' · checked ' + AVD.data.checked;
+}
+function tripKey() { return S.start + '>' + S.nights.join('-') + '>' + S.end; }
+function tripHref(key, s) { return '/trip?' + APP.qs + (APP.qs ? '&' : '') + 'p=' + encodeURIComponent(key) + '&t=' + diso(s) + '&from=plan'; }
+const CTA = {book: 'Review & book', watch: 'Review & set alert', later: 'Plan it · get reminders', walkup: 'See walk-up options', closed: ''};
+function doneCard() {                         // the trip is planned: its dates, what the permit looks like, and the next step
+  const n = S.nights.length, r = rate(tripStart()), st = tripState(r), A = AVD.data;
+  const fullN = r.ls.map((l, i) => l === 'x' ? i : -1).filter(i => i >= 0), badN = r.ls.findIndex(l => !okL(l));
+  const flex = EXD === null, end = r.s + n;
+  let msg = '';
+  if (!A) msg = AVD.err ? 'Availability couldn’t load.' : 'Checking permits for your dates…';
+  else if (st === 'book') msg = 'All ' + plural(n, 'night') + ' open for ' + ppl(A.group) + ' · checked ' + A.checked;
+  else if (st === 'watch') msg = (fullN.length === 1 ? 'Night ' + (fullN[0] + 1) + ' (' + P[S.nights[fullN[0]]].n + ') is full' : plural(fullN.length, 'night') + ' full') + ' · TREKK can text you when a spot opens';
+  else if (st === 'later') { const rl = relFor(r.s); msg = 'Not released yet' + (rl ? ' · open to everyone ' + rl.public + ' · ' + rl.text : '') + ' · plan it now and get reminders'; }
+  else if (st === 'walkup') msg = 'Starts in under 5 days: permits are walk-up only, at the Backcountry Information Center';
+  else if (st === 'closed') msg = 'Night ' + (badN + 1) + ' (' + P[S.nights[badN]].n + '): ' + nightWords(r.ls[badN], r.s + badN, S.nights[badN]).toLowerCase() + ' · pick another campsite';
+  const longer = EXD !== null && end > W1D ? ' <em class="dw">' + (end - W1D) + ' day' + (end - W1D > 1 ? 's' : '') + ' longer than your dates</em>' : '';
+  return '<span class="gt"><b>' + (A ? drange(r.s, end) + ' · ' : '') + plural(n, 'night') + longer + (flex && A ? ' <button type="button" class="gk2" data-g="dates">Change dates</button>' : '') + '</b><span class="st st-' + st + '">' + esc(msg) + '</span></span>' +
+    (A && CTA[st] ? '<a class="btn sm" data-g="go" href="' + esc(tripHref(tripKey(), r.s)) + '">' + CTA[st] + IC.chev + '</a>' : '');
+}
+// when is this trip open? every start date in your window, best first or by date
+const DT = {on: false, open: false};
+function openDates(on) { DT.on = on; renderDates(); }
+function renderDates() {
+  const box = $('dates'); if (!box) return;
+  box.classList.toggle('on', DT.on && mode() === 'plan' && S.nights.length > 0 && !!AVD.data);
+  if (!box.classList.contains('on')) { box.innerHTML = ''; return; }
+  const n = S.nights.length, cur = tripStart(), rs = startsFor(n).map(s => rate(s)).filter(r => !r.bad && (!DT.open || r.open === n));
+  const word = r => r.open === n ? 'All open' : r.later ? 'Opens ' + ((relFor(r.s) || {}).public || 'later') : r.full ? plural(r.full, 'night') + ' full' : r.walk ? 'Walk-up night' : '';
+  const cls = r => r.open === n ? 'ok' : r.later ? 'lt' : 'bk';
+  let h = '<div class="rh"><div><b>When is this trip open?</b><span>' + plural(n, 'night') + ' · ' + ppl(AVD.data.group) + ' · each dot is a night</span></div>' +
+    '<button type="button" class="fc' + (DT.open ? '' : '') + '" data-d="open" aria-pressed="' + DT.open + '">All nights open</button><button type="button" class="xb" data-d="close" aria-label="Close">' + IC.x + '</button></div><div class="dl">';
+  let month = '';
+  rs.forEach(r => {
+    const m = new Date(r.s * DAYMS).toLocaleDateString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+    if (m !== month) { h += '<div class="dm">' + m + '</div>'; month = m; }
+    h += '<button type="button" class="dr' + (r.s === cur ? ' sel' : '') + '" data-s="' + r.s + '"><span class="t"><b>' + drange(r.s, r.s + n) + '</b><span>' + dlabel(r.s).split(' ')[0] + ' start</span></span>' +
+      '<span class="nd">' + r.ls.map(l => '<i style="--av:' + (AV[LET[l]] || AV.none).c + '"></i>').join('') + '</span><span class="nt ' + cls(r) + '">' + word(r) + '</span></button>';
+  });
+  if (!rs.length) h += '<div class="empty">' + (DT.open ? 'No start date has every night open. <button type="button" data-d="open">Show all dates</button>' : 'No start date in your window works for this trip.') + '</div>';
+  box.innerHTML = h + '</div>';
+  const sel = box.querySelector('.dr.sel'); if (sel) sel.scrollIntoView({block: 'nearest'});
+}
+function bindDates() {
+  $('dates').addEventListener('click', e => {
+    const b = e.target.closest('[data-d],[data-s]'); if (!b) return;
+    if (b.dataset.d === 'close') return openDates(false);
+    if (b.dataset.d === 'open') { DT.open = !DT.open; return renderDates(); }
+    CHS = +b.dataset.s; saveCh(); renderAll(); toast('Showing ' + drange(CHS, CHS + S.nights.length));
+  });
+}
+const saveCh = () => { try { sessionStorage.setItem('trekk-plan-date:' + APP.qs, CHS === null ? '' : String(CHS)); } catch (e) {} };
+function avDot(i) {                           // a night's permit state, as a dot on its chip in the route strip
+  if (!APP) return '';
+  const a = nightAv(i); if (!a) return '';
+  return '<i class="avd" style="--av:' + a.av.c + '" title="Night ' + (i + 1) + ' · ' + dlabel(a.d) + ' · ' + esc(nightWords(a.l, a.d, S.nights[i])) + '"></i>';
+}
+function dateChip() {                         // your dates, in the totals: tap to see every start date that works
+  if (!APP || !AVD.data || !S.nights.length) return '';
+  const s = tripStart(), n = S.nights.length;
+  if (EXD !== null) return '<span class="dch fixed" title="Your dates"><b>' + drange(s, s + n) + '</b><span>Your dates</span></span>';
+  return '<button type="button" class="dch" data-ui="dates" aria-expanded="' + DT.on + '" title="Every start date for this trip"><b>' + drange(s, s + n) + '</b><span>Change dates</span></button>';
+}
+function appTip(c, k, inTrip) {               // hover: this campsite's permit for the night, water, and experience
+  const A = AVD.data; if (!A) return '<span class="ta"><i style="--av:' + AV.wait.c + '"></i><span>Checking permits…</span></span>';
+  let l, d = null;
+  const ss = poolFor(k);
+  if (inTrip) { const a = nightAv(k); l = a.l; d = a.d; }
+  else { l = ss.length ? bestOf(ss.map(s => letter(c, s + k))) : 'n'; if (ss.length === 1) d = ss[0] + k; }
+  const av = AV[LET[l]] || AV.none;
+  let h = '<span class="ta"><i style="--av:' + av.c + '"></i><span><b>Night ' + (k + 1) + (d !== null ? ' · ' + dlabel(d) : '') + '</b>' +
+    esc(nightWords(l, d !== null ? d : (ss[0] || W0D) + k, c)) + (d === null && openL(l) ? ' on your best dates' : '') + '</span></span>';
+  const z = A.zones[c], w = A.water[c];
+  if (APP.exp === 'new' && (z === 'Primitive' || z === 'Wild')) h += '<span class="tx">Needs canyon experience · ' + z + ' zone</span>';
+  if (w) h += '<span class="tw">Water: ' + esc(w.line) + '</span>';
+  return h;
+}
+
+// ---------------------------------------------------------------- trip ideas: small cards with the route's shape; the details only when you open one
+let IDEAS = APP ? [] : [
+  {name: 'Bright Angel to Havasupai Gardens', s: 'TH-BA', e: 'TH-BA', n: ['CIG'], rim: 'S'},
+  {name: 'Grandview to Horseshoe Mesa', s: 'TH-GV', e: 'TH-GV', n: ['BF5'], rim: 'S'},
+  {name: 'Rim to Rim', s: 'TH-SK', e: 'TH-NK', n: ['CBG', 'CCG'], rim: 'S'},
+  {name: 'Rim to river to rim', s: 'TH-SK', e: 'TH-BA', n: ['CBG', 'CIG'], rim: 'S'},
+  {name: 'Hermit and Boucher loop', s: 'TH-HER', e: 'TH-HER', n: ['BN9', 'BM7'], rim: 'S'},
+  {name: 'Thunder River and Deer Creek', s: 'TH-MP', e: 'TH-MP', n: ['AW7', 'AX7'], rim: 'N'},
+  {name: 'Hermits Rest to Bright Angel', s: 'TH-HER', e: 'TH-BA', n: ['BM7', 'BL7', 'CIG'], rim: 'S'},
+  {name: 'New Hance to Grandview', s: 'TH-NH', e: 'TH-GV', n: ['BD9', 'BE9', 'BF5'], rim: 'S'},
+  {name: 'North Kaibab to Phantom Ranch', s: 'TH-NK', e: 'TH-NK', n: ['CCG', 'CBG', 'CCG'], rim: 'N'},
+  {name: 'South Kaibab to Lipan Point', s: 'TH-SK', e: 'TH-TAN', n: ['BJ9', 'BH9', 'BE9', 'BD9', 'BC9', 'BB9'], rim: 'S'}
+].filter(x => [x.s, x.e].concat(x.n).every(c => P[c]));
+const stopsOf = x => [x.s].concat(x.n, [x.e]);
+function ideaLegs(x) { const st = stopsOf(x), out = []; for (let j = 0; j < st.length - 1; j++) out.push(bestLeg(st[j], st[j + 1]) || REST); return out; }
+const CORRIDOR = new Set(['CBG', 'CIG', 'CCG']);   // Bright Angel, Havasupai Gardens, Cottonwood: maintained corridor campgrounds
+const SOUTH = new Set(['TH-SB', 'TH-HER', 'TH-BA', 'TH-SK', 'TH-ER', 'TH-TAN', 'TH-GV', 'TH-NH']);
+function styleOf(x) {                         // loop, out and back, or point to point, from how much of the way is walked twice
+  if (x.shape) return x.shape;
+  if (x.s !== x.e) return 'p2p';
+  const legs = ideaLegs(x).filter(l => l.pts.length > 1); let tot = 0, twice = 0;
+  legs.forEach((l, i) => {
+    const s = sample(l.pts, 6), per = l.mi / (s.length || 1), others = legs.filter((_, j) => j !== i).map(o => cells(o.pts));
+    s.forEach(([px, py]) => { tot += per; if (others.some(g => near(g, px, py))) twice += per; });
+  });
+  return tot && twice / tot >= .6 ? 'oab' : 'loop';
+}
+function thumbOf(x) {                         // the route's shape, drawn small, a colour per day
+  const legs = ideaLegs(x), all = legs.flatMap(l => l.pts);
+  if (!all.length) return '<svg viewBox="0 0 320 120" aria-hidden="true"></svg>';
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = 320, H = 120, pad = 18, k = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1));
+  const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2, X = p => ((p[0] - x0) * k + ox).toFixed(1) + ',' + ((p[1] - y0) * k + oy).toFixed(1);
+  const st = stopsOf(x), S0 = [P[st[0]].x, P[st[0]].y], S1 = [P[st[st.length - 1]].x, P[st[st.length - 1]].y];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + legs.map((l, j) => l.pts.length > 1 ? '<polyline points="' + l.pts.map(X).join(' ') + '" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="' + l.pts.map(X).join(' ') + '" fill="none" stroke="' + dayColor(j) + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' : '').join('') +
+    '<circle cx="' + X(S1).split(',')[0] + '" cy="' + X(S1).split(',')[1] + '" r="4.5" fill="#1D241B" stroke="#fff" stroke-width="2"/><circle cx="' + X(S0).split(',')[0] + '" cy="' + X(S0).split(',')[1] + '" r="4.5" fill="#2F5E1D" stroke="#fff" stroke-width="2"/></svg>';
+}
+let STATS = [], STYLE = [], THUMBS = [];
+function setIdeas(list, keep) {
+  IDEAS = list.map(x => Object.assign({rim: SOUTH.has(x.s) ? 'S' : 'N'}, x));
+  STATS = IDEAS.map(x => x.miles != null ? {m: x.miles, up: x.gain || 0, dn: x.loss || 0} : ideaLegs(x).reduce((a, l) => ({m: a.m + l.mi, up: a.up + l.up, dn: a.dn + l.dn}), {m: 0, up: 0, dn: 0}));
+  STYLE = IDEAS.map(styleOf);
+  THUMBS = IDEAS.map(thumbOf);
+  if (!keep) F.open = -1;
+}
+const STYLES = {loop: 'Loop', oab: 'Out and back', p2p: 'Point to point'};
+const FG = [                                  // the filter groups: [key, heading, [[value, label]...], multi-select?]
+  ['style', 'Trip style', [['loop', 'Loop'], ['oab', 'Out and back'], ['p2p', 'Point to point']], true],
+  ['n', 'Nights', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4+']], true],
+  ['len', 'Distance', [['s', 'Under 10 mi'], ['m', '10–20 mi'], ['l', 'Over 20 mi']], true],
+  ['rim', 'Starts on', [['S', 'South Rim'], ['N', 'North Rim']], true]
+];
+const F = {style: [], n: [], len: [], rim: [], openOnly: false, corridor: false, panel: false, open: -1};
+setIdeas(IDEAS);
+const lenOf = m => m < 10 ? 's' : m <= 20 ? 'm' : 'l';
+const nActive = () => FG.reduce((a, g) => a + F[g[0]].length, 0) + F.openOnly + F.corridor;
+function clearFilters() { FG.forEach(g => F[g[0]] = []); F.openOnly = F.corridor = false; }
+function fits(x, i) {
+  const has = (k, v) => !F[k].length || F[k].includes(v);
+  return has('style', STYLE[i]) && has('n', x.n.length >= 4 ? '4' : String(x.n.length)) && has('len', lenOf(STATS[i].m)) && has('rim', x.rim) &&
+    (!F.openOnly || (APP ? x.status === 'open' : x.n.every(c => avail(c) !== AV.full))) && (!F.corridor || x.n.every(c => CORRIDOR.has(c)));
+}
+function openTrips(on) {
+  if (UI.trips === on) return;
+  UI.trips = on;
+  $('trips').classList.toggle('open', on);
+  $('tripsBtn').setAttribute('aria-expanded', on);
+  if (on) { if (UI.search) openSearch(false); closeRoutes(); hidePop(); openDates(false); renderIdeas(); }
+  else { F.open = -1; ideaLayer.clearLayers(); }
+  layout();
+}
+const isCur = x => S.start === x.s && S.end === x.e && S.nights.join() === x.n.join();
+// a trip's permit state, as a pill: open with its dates, full nights to watch, or when it opens
+function statusPill(x) {
+  if (!APP || !x.status) return '';
+  const s = dnum(x.start), d = drange(s, s + x.n.length);
+  if (x.status === 'open') return '<span class="ps ok"><i></i>' + d + ' · ' + (x.fewest >= 3 ? '3+ sites each night' : x.fewest === 1 ? '1 site left' : x.fewest + ' sites left') + '</span>';
+  if (x.status === 'watch') return '<span class="ps bk"><i></i>' + d + ' · ' + (x.full === 1 ? '1 night full' : x.full + ' nights full') + ' · alert me</span>';
+  return '<span class="ps lt"><i></i>' + d + ' · opens ' + esc(x.opens || 'later') + '</span>';
+}
+const SECT = {open: ['Open for your dates', 'Every night has a campsite for your group. Book these now.'],
+  watch: ['Full nights · set an alert', 'One or more nights are full. Cancellations happen: TREKK can text you.'],
+  later: ['Plan ahead', 'Not released yet. Plan the trip now and we’ll remind you before permits open.']};
+function tripsHead() {                        // the panel's title: what these trips are for
+  const h = $('trips').querySelector('.trh h2');
+  if (!APP) return;
+  const sm = APP.summary, dated = sm.when !== 'Any time';
+  h.innerHTML = (dated ? 'Trips for your dates' : 'Trips you can book') + '<small>' + esc([sm.where, sm.when, sm.length !== 'Any length' ? sm.length : '', sm.who].filter(Boolean).join(' · ')) +
+    ' · <a href="' + esc(APP.edit) + '">Edit search</a></small>';
+}
+function renderIdeas() {
+  tripsHead();
+  if (APP && !AVD.trips) {                     // still finding them, or couldn't
+    $('flt').innerHTML = '';
+    $('ideas').innerHTML = AVD.tripsErr ? '<div class="empty">Couldn’t load trips. <button type="button" data-retry>Try again</button></div>'
+      : '<div class="loading"><span class="spin"></span>Finding trips that work for your dates…</div>' + '<div class="tgrid">' + [0, 1, 2].map(() => '<div class="tc sk"><i></i><b></b><span></span></div>').join('') + '</div>';
+    return;
+  }
+  const list = IDEAS.map((x, i) => [x, i]).filter(([x, i]) => fits(x, i));
+  if (F.open >= 0 && IDEAS[F.open]) {          // one trip, opened
+    const i = F.open, x = IDEAS[i], s = STATS[i], st = stopsOf(x), legs = ideaLegs(x), cur = isCur(x), d0 = APP ? dnum(x.start) : null;
+    const nl = k => { if (!APP || !AVD.data) return ''; const l = letter(x.n[k - 1], d0 + k - 1), av = AV[LET[l]] || AV.none; return '<em class="nl" style="--av:' + av.c + '" title="' + esc(nightWords(l, d0 + k - 1, x.n[k - 1])) + '">' + dlabel(d0 + k - 1) + ' · ' + av.t + '</em>'; };
+    $('flt').innerHTML = '';
+    const go = APP ? '<a class="btn wide" href="' + esc(tripHref(x.key || (x.s + '>' + x.n.join('-') + '>' + x.e), d0)) + '">' + ({open: 'Review & book', watch: 'Review & set alert', later: 'Plan it · get reminders'}[x.status] || 'Review trip') + IC.chev + '</a>' : '';
+    $('ideas').innerHTML = '<div class="td"><button type="button" class="back" data-back>' + IC.back + (APP ? 'All trips' : 'Recommended trips') + '</button>' +
+      '<h3>' + esc(x.name) + '</h3>' + (APP ? '<div class="tdp">' + statusPill(x) + '</div>' : '') +
+      '<div class="tstat"><span><b>' + x.n.length + '</b>' + (x.n.length === 1 ? 'night' : 'nights') + '</span><span><b>' + mi(s.m) + '</b>miles</span><span><b>' + fmt(s.up) + '</b>ft up</span><span><b>' + fmt(s.dn) + '</b>ft down</span></div>' +
+      (x.reasons && x.reasons.length ? '<div class="tags rs">' + x.reasons.map(t => '<em>' + esc(t) + '</em>').join('') + '</div>' : '') +
+      '<ol class="stops">' + st.map((c, k) => '<li><i style="background:' + (k === 0 ? '#2F5E1D' : k === st.length - 1 ? '#1D241B' : dayColor(k - 1)) + '">' + (k === 0 ? 'S' : k === st.length - 1 ? 'F' : k) + '</i><span>' + esc(k === 0 || k === st.length - 1 ? short(c) : P[c].n) + (k && k < st.length - 1 ? nl(k) : '') + '</span>' + (k ? '<small>' + mi(legs[k - 1].mi) + ' mi</small>' : '') + '</li>').join('') + '</ol>' +
+      go + '<button type="button" class="btn ' + (APP ? 'ghost ' : '') + 'wide" data-plan="' + i + '">' + (cur ? 'Show this trip' : APP ? 'Change it on the map' : 'Plan this trip') + '</button></div>';
+    return;
+  }
+  const na = nActive(), cnt = list.length === IDEAS.length ? IDEAS.length + ' trips' : list.length + ' of ' + IDEAS.length + ' trips';
+  let f = '<div class="fbar"><button type="button" class="fbtn" data-fp aria-expanded="' + F.panel + '" aria-controls="fpanel">' +
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters' +
+    (na ? '<span class="n">' + na + '</span>' : '') + '<span class="cv">' + IC.down + '</span></button>' +
+    '<span class="cnt">' + cnt + '</span>' + (na ? '<button type="button" class="clr" data-clear>Clear</button>' : '') + '</div>';
+  if (F.panel) f += '<div class="fpanel" id="fpanel">' +
+    '<div class="fg"><button type="button" class="tg" data-tg="openOnly" aria-pressed="' + F.openOnly + '"><span>Show only open trips<small>' + (APP ? 'Every night has a campsite for your group on Recreation.gov right now.' : 'Every night’s campsite has space. All sites show as open until trip dates are added.') + '</small></span><i></i></button></div>' +
+    FG.map(([k, h, opts]) => '<div class="fg"><h4>' + h + '</h4><div class="fr">' + opts.map(([v, t]) =>
+      '<button type="button" class="fc" data-f="' + k + '" data-v="' + v + '" aria-pressed="' + F[k].includes(v) + '">' + t + '</button>').join('') + '</div></div>').join('') +
+    '<div class="fg"><button type="button" class="tg" data-tg="corridor" aria-pressed="' + F.corridor + '"><span>Corridor campgrounds only<small>Maintained trails with water and toilets at camp: the usual first Grand Canyon trip.</small></span><i></i></button></div>' +
+    '<button type="button" class="fdone" data-fp>' + (list.length ? 'Show ' + list.length + (list.length === 1 ? ' trip' : ' trips') : 'No trips match') + '</button></div>';
+  $('flt').innerHTML = f;
+  const T0 = AVD.trips;
+  const note = APP && T0 && T0.hidden ? '<div class="tnote" title="' + esc((T0.closureText || T0.closures).join('\n\n')) + '">' + IC.pin + '<span>Some trips are hidden because of NPS closures: ' + esc(T0.closures.join(' · ')) + '.</span></div>' : '';
+  if (!list.length) {
+    $('ideas').innerHTML = note + (na ? '<div class="empty">No trips match these filters. <button type="button" data-clear>Clear filters</button></div>'
+      : APP && EXD !== null && AVD.data && EXD < dnum(AVD.data.cutoff)
+        ? '<div class="empty"><b>Starting ' + dlabel(EXD) + '? That’s walk-up only.</b><br>Trips that start in the next 4 days can’t be booked online: get your permit in person at the Backcountry Information Center (South Rim). Build the trip on the map to see what was open at the last check, or <a href="' + esc(APP.edit) + '">pick dates 5+ days out</a>.</div>'
+        : '<div class="empty">No trips work for this search yet. Build your own on the map: full campsites can still be planned and watched. <a href="' + esc(APP ? APP.edit : '#') + '">Change your search</a></div>');
+    return;
+  }
+  const card = ([x, i]) => '<button type="button" class="tc" data-idea="' + i + '">' + THUMBS[i] + (isCur(x) ? '<em class="cur">Current</em>' : '') +
+    '<b>' + esc(x.name) + '</b><span class="meta">' + plural(x.n.length, 'night') + ' · ' + mi(STATS[i].m) + ' mi · ' + fmt(STATS[i].up) + ' ft up</span>' +
+    statusPill(x) +
+    '<span class="tags"><em>' + STYLES[STYLE[i]] + '</em><em>' + (x.rim === 'N' ? 'North Rim' : 'South Rim') + '</em>' + (x.n.every(c => CORRIDOR.has(c)) ? '<em>Corridor</em>' : '') + (x.tier ? '<em>' + esc(x.tier) + '</em>' : '') + '</span></button>';
+  if (!APP) { $('ideas').innerHTML = '<div class="tgrid">' + list.map(card).join('') + '</div>'; return; }
+  let h = note;
+  ['open', 'watch', 'later'].forEach(k => {
+    const xs = list.filter(([x]) => x.status === k); if (!xs.length) return;
+    const head = k === 'later' && T0.later ? ['Plan ahead · ' + T0.later.month, SECT.later[1]] : SECT[k];
+    h += '<div class="sec"><h4>' + head[0] + '<span>' + xs.length + '</span></h4><p>' + head[1] + '</p></div><div class="tgrid">' + xs.map(card).join('') + '</div>';
+  });
+  $('ideas').innerHTML = h;
+}
+function previewIdea(i) {
+  ideaLayer.clearLayers();
+  if (i < 0) return;
+  const x = IDEAS[i], st = stopsOf(x); let pts = [];
+  ideaLegs(x).forEach((l, j) => {
+    if (l.pts.length < 2) return;
+    pts = pts.concat(l.pts);
+    L.polyline(l.pts.map(ll), {color: '#fff', weight: 9, opacity: .9, interactive: false}).addTo(ideaLayer);
+    L.polyline(l.pts.map(ll), {color: dayColor(j), weight: 4.5, dashArray: '2 8', lineCap: 'round', interactive: false}).addTo(ideaLayer);
+  });
+  st.forEach(c => pts.push([P[c].x, P[c].y]));
+  fit(pts, -0.75);
+}
+$('tripsBtn').addEventListener('click', () => openTrips(!UI.trips));
+$('tripsClose').addEventListener('click', () => openTrips(false));
+$('trips').addEventListener('click', e => {
+  const t = e.target.closest('[data-f],[data-tg],[data-fp],[data-idea],[data-plan],[data-clear],[data-back],[data-retry]'); if (!t) return;
+  if (t.dataset.f) { const a = F[t.dataset.f], v = t.dataset.v, k = a.indexOf(v); if (k < 0) a.push(v); else a.splice(k, 1); renderIdeas(); }
+  else if (t.dataset.tg) { F[t.dataset.tg] = !F[t.dataset.tg]; renderIdeas(); }
+  else if (t.dataset.fp !== undefined) { F.panel = !F.panel; renderIdeas(); if (!F.panel) $('ideas').scrollTop = 0; }
+  else if (t.dataset.clear !== undefined) { clearFilters(); renderIdeas(); }
+  else if (t.dataset.retry !== undefined) loadTrips();
+  else if (t.dataset.back !== undefined) { F.open = -1; previewIdea(-1); renderIdeas(); }
+  else if (t.dataset.idea) { F.open = +t.dataset.idea; renderIdeas(); previewIdea(F.open); $('ideas').scrollTop = 0; }
+  else if (t.dataset.plan) {
+    const x = IDEAS[+t.dataset.plan];
+    openTrips(false);
+    if (APP && x.start && EXD === null) { CHS = dnum(x.start); saveCh(); }
+    commit({start: x.s, end: x.e, nights: x.n.slice(), done: true}, 'Loaded ' + x.name);
+    frame();
+  }
+});
+function layout() {
+  $('top').style.left = leftW() + 'px';
+  setTimeout(() => { fitBar(); sizeElev(); }, 200);
+}
+
+// ---------------------------------------------------------------- the route strip
+function renderBar() {
+  const m = mode(), ds = days();
+  const chip = (k, n, color, label, cls) => '<span class="chip ' + (cls || '') + '" data-k="' + k + '"' + (k[0] === 'n' ? ' draggable="true"' : '') + '>' +
+    '<button type="button" class="n x" style="background:' + color + '" data-x="' + k + '" aria-label="Remove ' + esc(label) + '" title="Remove"><span class="num">' + n + '</span><span class="xi">' + IC.x + '</span></button><span class="lb">' + esc(label) + '</span></span>';
+  const ph = (k, n, label, on) => '<span class="chip ph' + (on ? ' on' : '') + '" data-ph="' + k + '"' + (on ? ' role="button" tabindex="0"' : '') + '><span class="n">' + n + '</span><span class="lb">' + esc(label) + '</span></span>';
+  const plain = '<span class="leg plain" aria-hidden="true"><span class="ln"></span></span>';
+  const legEl = (d, i) => {
+    const c = dayCol(i), long = d.mi > MAXDAY, alt = planned(i) && !d.rest && !d.broken && routes(d.a, d.b).length > 1, bt = d.rest || d.broken || !planned(i) ? {day: -1} : backtrack(i, d, ds);
+    const top = d.broken ? 'No trail' : d.rest ? 'Rest day' : mi(d.mi) + ' mi' + (long ? ' !' : '');
+    const bot = d.broken ? '' : d.rest ? 'Day ' + (i + 1) : updn(d.up, d.dn);
+    return '<button type="button" class="leg' + (planned(i) ? '' : ' todo') + (d.rest ? ' rest' : '') + (long || d.broken ? ' warn' : '') + (bt.day >= 0 ? ' back' : '') + (hiDay === i || (RT.card && RT.day === i) ? ' hi' : '') + '" data-day="' + i + '" style="--c:' + c + '" aria-label="Day ' + (i + 1) + ': ' + esc(top) + (alt ? ', other ways available' : '') + '"><b>' + top + (alt ? IC.fork : '') + '</b><span class="ln"></span><small>' + bot + '</small></button>';
+  };
+  let h = '';
+  h += S.start ? chip('s', 'S', '#2F5E1D', short(S.start)) : ph('start', 'S', 'Choose a start', m === 'start');
+  if (m === 'plan' && S.nights.length) {
+    S.nights.forEach((c, i) => { h += legEl(ds[i], i) + chip('n' + i, i + 1, dayColor(i), short(c), 'night').replace('</span></span>', '</span>' + avDot(i) + '</span>'); });
+    h += S.end ? legEl(ds[ds.length - 1], ds.length - 1) : plain;
+  } else {
+    h += plain + ph('camps', IC.plus, m === 'plan' ? 'Click a campsite' : 'Campsites', m === 'plan') + plain;
+  }
+  h += S.end ? chip('e', 'F', '#1D241B', short(S.end)) : ph('end', 'F', 'Finish', pickEnd());
+  $('chips').innerHTML = h;
+  const sum = $('sum');
+  if (m === 'plan') {
+    const tot = ds.reduce((s, d) => s + d.mi, 0), up = ds.reduce((s, d) => s + d.up, 0), dn = ds.reduce((s, d) => s + d.dn, 0);
+    sum.innerHTML = dateChip() + '<span class="tot" title="Whole trip: ' + updn(up, dn) + ' ft"><b>' + mi(tot) + ' mi</b><span>' + plural(S.nights.length, 'night') + ' · ' + plural(ds.length, 'day') + '</span></span>' +
+      '<button type="button" class="ib" data-ui="elev" aria-pressed="' + UI.elev + '" title="Elevation profile" aria-label="Elevation profile">' + IC.chart + '</button>' +
+      '<button type="button" class="ib" data-ui="menu" aria-expanded="false" aria-haspopup="menu" title="More" aria-label="More">' + IC.more + '</button>';
+    sum.classList.add('on');
+  } else { sum.innerHTML = ''; sum.classList.remove('on'); }
+  fitBar();
+}
+function fitBar() {                           // fold labels away, step by step, until the whole route fits
+  const bar = $('bar'), cs = $('chips');
+  for (let l = 0; l <= 4; l++) {
+    bar.classList.remove('l1', 'l2', 'l3', 'l4');
+    for (let k = 1; k <= l; k++) bar.classList.add('l' + k);
+    if (cs.scrollWidth <= cs.clientWidth + 1) break;
+  }
+  cs.style.scrollBehavior = 'auto'; cs.scrollLeft = RT.card ? cs.scrollLeft : cs.scrollWidth; cs.style.scrollBehavior = '';
+}
+function tuck(on) { UI.tuck = on; saveUI(); renderGuide(); }
+function askLast() { UI.tuck = false; saveUI(); renderGuide(); const g = $('guide'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
+function renderGuide() {
+  const m = mode(), g = $('guide'), n = S.nights.length;
+  const dots = k => '<span class="dots" aria-hidden="true">' + [0, 1, 2].map(i => '<i class="' + (i < k ? 'done' : i === k ? 'cur' : '') + '"></i>').join('') + '</span>';
+  let h = '';
+  if (m === 'start') h = dots(0) + '<span class="gt"><b>Step 1 of 3 · Choose a starting trailhead</b><span>Click a trailhead on the map, <button type="button" class="gk" data-g="search">search</button>, or <button type="button" class="gk" data-g="ideas">' + (APP ? 'pick a trip that works for your dates' : 'browse recommended trips') + '</button>.</span></span>';
+  else if (n === 0) h = dots(1) + '<span class="gt"><b>Step 2 of 3 · Add a campsite for each night</b><span>' + (APP ? 'Colours show each campsite’s permit for night 1' + (EXD !== null ? ', ' + dlabel(EXD) : '') + '. Hover for miles and climb; click to camp there.' : 'Hover a campsite to see its miles and climb; click it to make it night 1.') + '</span></span><button type="button" class="gl" data-g="back">Change start</button>';
+  else if (pickEnd()) h = dots(2) + '<span class="gt"><b>Step 3 of 3 · Add night ' + (n + 1) + ', or click a trailhead to finish</b><span>' + esc(short(S.start)) + ' again makes it a loop.</span></span>';
+  const ask = false;
+  const fin = APP && m === 'plan' && n > 0 && !!S.end;
+  if (fin) h = doneCard();
+  const show = !!h && (ask || fin || !RT.card);
+  if (h) h += '<button type="button" class="gx" data-g="tuck" aria-label="Hide" title="Hide">' + IC.up + '</button>';
+  g.innerHTML = h;
+  g.classList.toggle('ask', ask || fin);
+  g.classList.toggle('fin', !!fin);
+  g.classList.toggle('on', show && !UI.tuck);
+  const t = $('gtab');
+  t.innerHTML = fin ? IC.down + 'Next: book it' : IC.down + 'Show tip';
+  t.classList.toggle('ask', ask || fin);
+  t.classList.toggle('on', show && UI.tuck);
+}
+$('gtab').addEventListener('click', () => tuck(false));
+$('guide').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const a = b.dataset.g;
+  if (a === 'search') openSearch(true);
+  if (a === 'ideas') openTrips(true);
+  if (a === 'back') { commit({start: '', end: '', nights: []}); frame(); }
+  if (a === 'tuck') tuck(true);
+  if (a === 'dates') openDates(!DT.on);
+});
+let dragFrom = -1;
+$('chips').addEventListener('click', e => {
+  const x = e.target.closest('[data-x]');
+  if (x) {
+    const k = x.dataset.x;
+    if (k === 's') commit({start: '', end: '', nights: []}, 'Cleared the trip');
+    else if (k === 'e') commit(Object.assign({}, S, {end: '', nights: []}), 'Pick a new finish');
+    else { const i = +k.slice(1); commit(Object.assign({}, S, {nights: S.nights.filter((c, j) => j !== i)}), 'Removed night ' + (i + 1)); }
+    if (k === 's' || k === 'e') frame();
+    return;
+  }
+  const lg = e.target.closest('.leg[data-day]');
+  if (lg) { const i = +lg.dataset.day; if (RT.card && RT.day === i) closeRoutes(); else openRoutes(i); return; }
+  const p = e.target.closest('.chip.ph.on'); if (p) { openSearch(true); return; }
+  const c = e.target.closest('.chip[data-k]'); if (!c) return;
+  const k = c.dataset.k, code = k === 's' ? S.start : k === 'e' ? S.end : S.nights[+k.slice(1)];
+  if (code) map.flyTo(at(code), Math.max(map.getZoom(), Z(-1)), {duration: .6});
+});
+$('chips').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chip.ph.on')) { e.preventDefault(); openSearch(true); } });
+$('chips').addEventListener('mouseover', e => {
+  const ch = e.target.closest('.chip.night');
+  if (ch && $('bar').classList.contains('l2')) { const i = +ch.dataset.k.slice(1), r = ch.getBoundingClientRect(); tipAt(r.left, r.bottom + 8, 'Night ' + (i + 1) + ' · ' + esc(P[S.nights[i]].n) + '<span>Click to find it · drag to reorder · badge removes it</span>'); return; }
+  const lg = e.target.closest('.leg[data-day]'); if (!lg) return;
+  const i = +lg.dataset.day; if (hiDay === i) return;
+  hiDay = i; draw();
+  const ds = days(), d = ds[i], r = lg.getBoundingClientRect();
+  if (!d || RT.card) return;
+  if (!planned(i)) { tipAt(r.left, r.bottom + 8, 'Not planned yet<span>' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + ' if this is your last night</span>'); return; }
+  const n = d.rest || d.broken ? 0 : routes(d.a, d.b).length, bt = d.rest || d.broken ? {day: -1} : backtrack(i, d, ds);
+  tipAt(r.left, r.bottom + 8, 'Day ' + (i + 1) + ' · ' + esc(short(d.a)) + ' → ' + esc(d.rest ? 'rest day' : short(d.b)) + '<span>' +
+    (d.broken ? 'No trail connects these' : d.rest ? 'Stay put' : esc(d.trails.join(', ')) + (bt.day >= 0 ? ' · retraces day ' + (bt.day + 1) + ' for ' + mi(bt.mi) + ' mi' : '') + (d.off ? ' · dashed part has no trail line on the map' : '') +
+      (n > 1 ? ' · click to see ' + (n - 1) + ' other way' + (n > 2 ? 's' : '') + ' or pick trails' : ' · click to pick trails')) + '</span>');
+});
+$('chips').addEventListener('mouseout', e => {
+  const ch = e.target.closest('.chip.night'); if (ch && !ch.contains(e.relatedTarget)) { hideTip(); return; }
+  const lg = e.target.closest('.leg[data-day]'); if (!lg || lg.contains(e.relatedTarget)) return;
+  hiDay = -1; hideTip(); draw();
+});
+$('chips').addEventListener('dragstart', e => { const c = e.target.closest('.chip[data-k^="n"]'); if (!c) return; dragFrom = +c.dataset.k.slice(1); c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'n' + dragFrom); });
+$('chips').addEventListener('dragover', e => { const c = e.target.closest('.chip[data-k^="n"]'); if (c && dragFrom >= 0) { e.preventDefault(); document.querySelectorAll('.chip.over').forEach(x => x.classList.remove('over')); c.classList.add('over'); } });
+$('chips').addEventListener('drop', e => {
+  const c = e.target.closest('.chip[data-k^="n"]'); if (!c || dragFrom < 0) return; e.preventDefault();
+  const from = dragFrom, to = +c.dataset.k.slice(1); dragFrom = -1;
+  if (to === from) return;
+  const n = S.nights.slice(), [x] = n.splice(from, 1); n.splice(to, 0, x);
+  commit(Object.assign({}, S, {nights: n}), 'Moved ' + P[x].n + ' to night ' + (to + 1));
+});
+$('chips').addEventListener('dragend', () => { dragFrom = -1; document.querySelectorAll('.chip.drag,.chip.over').forEach(x => x.classList.remove('drag', 'over')); });
+
+// totals tools: elevation drawer and the more menu
+$('sum').addEventListener('click', e => {
+  const b = e.target.closest('[data-ui]'); if (!b) return;
+  if (b.dataset.ui === 'elev') { UI.elev = !UI.elev; saveUI(); renderBar(); renderElev(); }
+  else if (b.dataset.ui === 'dates') openDates(!DT.on);
+  else ($('menu').style.display === 'block' ? hideMenu() : showMenu(b));
+});
+function showMenu(btn) {
+  const mnu = $('menu'), r = btn.getBoundingClientRect();
+  mnu.innerHTML = '<button type="button" role="menuitem" data-m="copy">' + IC.copy + 'Copy itinerary</button><button type="button" role="menuitem" data-m="reverse">' + IC.rev + 'Reverse direction</button><hr><button type="button" role="menuitem" data-m="clear">' + IC.trash + 'Start over</button>';
+  mnu.style.display = 'block'; mnu.style.top = (r.bottom + 8) + 'px'; mnu.style.left = Math.min(r.right - mnu.offsetWidth, innerWidth - mnu.offsetWidth - 12) + 'px';
+  btn.setAttribute('aria-expanded', 'true'); mnu.querySelector('button').focus();
+}
+function hideMenu() { $('menu').style.display = 'none'; const b = document.querySelector('[data-ui=menu]'); if (b) b.setAttribute('aria-expanded', 'false'); }
+$('menu').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const a = b.dataset.m; hideMenu();
+  if (a === 'clear') { commit({start: '', end: '', nights: []}, 'Cleared the trip'); frame(); }
+  if (a === 'reverse') {
+    const r = {}; Object.keys(S.r || {}).forEach(k => { const [x, y] = k.split('>'); r[y + '>' + x] = flip(S.r[k]); });
+    const v = {}; Object.keys(S.v || {}).forEach(k => { const [x, y] = k.split('>'); v[y + '>' + x] = S.v[k].slice().reverse(); });
+    commit({start: S.end, end: S.start, nights: S.nights.slice().reverse(), r, v, done: S.done}, 'Reversed');
+  }
+  if (a === 'copy') {
+    const ds = days(), tot = ds.reduce((s, d) => s + d.mi, 0);
+    const txt = [short(S.start) + ' to ' + short(S.end) + ' — ' + plural(S.nights.length, 'night') + ', ' + mi(tot) + ' mi']
+      .concat(ds.map((d, i) => 'Day ' + (i + 1) + ': ' + short(d.a) + ' → ' + (d.rest ? 'rest day' : P[d.b].n + (P[d.b].k === 'camp' ? ' (' + d.b + ')' : '')) + (d.rest ? '' : ' · ' + mi(d.mi) + ' mi · ' + updn(d.up, d.dn) + ' ft · ' + d.trails.join(', ')))).join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Itinerary copied'), () => {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Itinerary copied'); } catch (err) { toast('Copy didn’t work here'); } ta.remove();
+    });
+  }
+});
+
+// ---------------------------------------------------------------- elevation drawer
+let EL = null;
+function sizeElev() { const e = $('elev'); if (e.classList.contains('on')) { e.style.width = Math.max(560, Math.min(880, $('bar').offsetWidth)) + 'px'; drawElev(); } }
+function renderElev() {
+  const box = $('elev'), ds = days();
+  let m0 = 0; const segs = [];
+  ds.forEach((d, i) => { if (!d.rest && !d.broken && d.prof.length > 1) segs.push({i, d, a: m0, b: m0 + d.mi, pts: d.prof.map(([m, e]) => [m0 + m, e])}); m0 += d.mi; });
+  if (!UI.elev || mode() !== 'plan' || !segs.length) { box.classList.remove('on'); box.innerHTML = ''; EL = null; return; }
+  const all = segs.flatMap(s => s.pts), lo = Math.min(...all.map(p => p[1])), hi = Math.max(...all.map(p => p[1]));
+  EL = {segs, m0, lo, hi};
+  box.innerHTML = '<div class="eh"><b>Elevation</b><span>' + fmt(lo) + ' to ' + fmt(hi) + ' ft · whole trip ' + updn(ds.reduce((a, d) => a + d.up, 0), ds.reduce((a, d) => a + d.dn, 0)) + ' ft · hover to find a spot on the map</span><button type="button" class="xb" data-close aria-label="Hide elevation">' + IC.x + '</button></div><div id="ef"><div id="er"></div></div>';
+  box.classList.add('on');
+  sizeElev();
+}
+function drawElev() {
+  const ef = $('ef'); if (!ef || !EL) return;
+  const W = ef.clientWidth, H = ef.clientHeight, L0 = 44, R0 = 6, T0 = 22, B0 = 22;
+  const {segs, m0, lo, hi} = EL, pad = Math.max(150, (hi - lo) * .06);
+  const X = m => L0 + m / m0 * (W - L0 - R0), Y = e => T0 + (1 - (e - (lo - pad)) / (hi - lo + 2 * pad)) * (H - T0 - B0);
+  let g = '<text x="' + (L0 - 6) + '" y="' + (Y(hi) + 4) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="#8F897F">' + fmt(hi) + '</text><text x="' + (L0 - 6) + '" y="' + (Y(lo) + 4) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="#8F897F">' + fmt(lo) + '</text>' +
+    '<line x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + Y(hi) + '" y2="' + Y(hi) + '" stroke="#E6E0D5" stroke-dasharray="3 4"/><line x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + Y(lo) + '" y2="' + Y(lo) + '" stroke="#E6E0D5" stroke-dasharray="3 4"/>';
+  segs.forEach((s, k) => {
+    const c = dayCol(s.i), d = 'M' + s.pts.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' L');
+    g += '<path d="' + d + ' L' + X(s.pts[s.pts.length - 1][0]).toFixed(1) + ' ' + (H - B0) + ' L' + X(s.pts[0][0]).toFixed(1) + ' ' + (H - B0) + 'Z" fill="' + c + '" opacity=".13"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (k) g += '<line x1="' + X(s.a) + '" x2="' + X(s.a) + '" y1="' + T0 + '" y2="' + (H - B0) + '" stroke="#C9C2B5" stroke-dasharray="2 3"/>';
+    const w = X(s.b) - X(s.a), lab = w > 92 ? 'Day ' + (s.i + 1) + ' · ' + mi(s.b - s.a) + ' mi' : w > 30 ? mi(s.b - s.a) : '';
+    if (lab) g += '<text x="' + ((X(s.a) + X(s.b)) / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + c + '">' + lab + '</text>';
+  });
+  g += '<line id="ex" y1="' + T0 + '" y2="' + (H - B0) + '" stroke="#1D241B" stroke-width="1.2" style="display:none"/><circle id="ec" r="4.5" fill="#1D241B" stroke="#fff" stroke-width="2" style="display:none"/>' +
+    '<rect id="eo" x="' + L0 + '" y="0" width="' + (W - L0 - R0) + '" height="' + H + '" fill="transparent" style="cursor:crosshair"/>';
+  const old = ef.querySelector('svg'); if (old) old.remove();
+  ef.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Elevation profile, a colour per day">' + g + '</svg>');
+  const eo = $('eo');
+  eo.addEventListener('mousemove', e => {
+    const r = ef.getBoundingClientRect(), x = e.clientX - r.left, m = Math.max(0, Math.min(m0, (x - L0) / (W - L0 - R0) * m0));
+    const s = segs.find(s => m >= s.a && m <= s.b) || segs[segs.length - 1];
+    let el = s.pts[0][1];
+    for (let j = 1; j < s.pts.length; j++) { if (s.pts[j][0] >= m) { const [m1, e1] = s.pts[j - 1], [m2, e2] = s.pts[j]; el = m2 > m1 ? e1 + (e2 - e1) * (m - m1) / (m2 - m1) : e2; break; } el = s.pts[j][1]; }
+    const ex = $('ex'), ec = $('ec'), er = $('er');
+    ex.setAttribute('x1', X(m)); ex.setAttribute('x2', X(m)); ex.style.display = ''; ec.setAttribute('cx', X(m)); ec.setAttribute('cy', Y(el)); ec.style.display = '';
+    er.style.display = 'block'; er.style.left = Math.max(70, Math.min(W - 70, X(m))) + 'px'; er.style.top = '0px';
+    er.textContent = 'Day ' + (s.i + 1) + ' · mile ' + mi(m) + ' · ' + fmt(el) + ' ft';
+    const p = along(s.d.pts, (m - s.a) / (s.d.mi || 1));
+    if (p) { hoverDot.setLatLng(ll(p)); hoverDot.setStyle({fillColor: dayColor(s.i)}); if (!map.hasLayer(hoverDot)) hoverDot.addTo(map); }
+  });
+  eo.addEventListener('mouseleave', () => { ['ex', 'ec'].forEach(id => $(id).style.display = 'none'); $('er').style.display = 'none'; hoverDot.remove(); });
+}
+function along(pts, f) {                     // the point a fraction f of the way along a drawn trail
+  if (!pts || pts.length < 2) return pts && pts[0];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const t = Math.max(0, Math.min(1, f)) * cum[cum.length - 1];
+  for (let i = 1; i < pts.length; i++) if (cum[i] >= t) { const k = (t - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; }
+  return pts[pts.length - 1];
+}
+$('elev').addEventListener('click', e => { if (e.target.closest('[data-close]')) { UI.elev = false; saveUI(); renderBar(); renderElev(); } });
+window.addEventListener('resize', () => { fitBar(); sizeElev(); });
+
+// ---------------------------------------------------------------- keys
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') {
+    if ($('menu').style.display === 'block') return hideMenu();
+    if ($('layers').classList.contains('on')) return openLayers(false);
+    if (popFor) return hidePop();
+    if (UI.search) return openSearch(false);
+    if (UI.trips) return openTrips(false);
+    if (RT.via) return startPicking(false);
+    if (RT.day >= 0) return closeRoutes();
+  }
+  if (e.key === '/' && !typing) { e.preventDefault(); openSearch(true); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
+});
+document.addEventListener('click', e => { if ($('menu').style.display === 'block' && !e.target.closest('#menu,[data-ui=menu]')) hideMenu(); });
+
+// ---------------------------------------------------------------- base map chooser
+const SW = {outdoor: 'linear-gradient(135deg,#F2F1EC,#DAD6CB 55%,#9CC9E6)', topo: 'linear-gradient(135deg,#F3EFE3,#DCCFB0 60%,#B8C9A0)', sat: 'linear-gradient(135deg,#8C7355,#6A5640 50%,#3F4A3A)', nps: 'linear-gradient(135deg,#F4F1E8,#D8CFC0 60%,#A8B49A)'};
+let needKey = false;
+function renderLayers() {
+  const box = $('layers');
+  let h = '<h3>Base map</h3>' + Object.keys(BASES).map(id => {
+    const b = BASES[id], on = baseId === id;
+    return '<button type="button" class="ly" data-base="' + id + '" aria-pressed="' + on + '"><i style="background:' + SW[id] + '"></i><span class="t"><b>' + b.name + '</b><span>' + (b.key && !MTKEY ? 'Needs your free MapTiler key' : b.sub) + '</span></span></button>';
+  }).join('');
+  if (needKey || (baseId === 'outdoor' && MTKEY)) h += '<div class="kf">' + (MTKEY ? '' : '<p>The trail map needs a free MapTiler key (free for non-commercial use). Make one at <a href="https://cloud.maptiler.com/account/keys/" target="_blank" rel="noopener">cloud.maptiler.com</a> and paste it here. It stays in this browser.</p>') +
+    '<form id="kform"><input id="kin" type="text" autocomplete="off" spellcheck="false" placeholder="MapTiler key" value="' + esc(MTKEY === BUILTIN_KEY ? '' : MTKEY) + '" aria-label="MapTiler key"><button class="btn" type="submit">' + (MTKEY === BUILTIN_KEY ? 'Use my key' : 'Update') + '</button></form></div>';
+  h += '<p class="lnote">Live maps need the internet and don’t load inside Claude’s preview; the park map always works. Trails, campsites and miles come from NPS data either way.</p>';
+  box.innerHTML = h;
+}
+function openLayers(on, key) {
+  needKey = !!key;
+  $('layers').classList.toggle('on', on);
+  $('layersBtn').setAttribute('aria-expanded', on);
+  if (on) { renderLayers(); if (key) setTimeout(() => { const k = $('kin'); if (k) k.focus(); }, 30); }
+}
+$('layersBtn').addEventListener('click', () => openLayers(!$('layers').classList.contains('on')));
+$('layers').addEventListener('click', e => {
+  e.stopPropagation();                          // the panel redraws itself; don't let the outside-click check close it
+  const b = e.target.closest('[data-base]'); if (!b) return;
+  const id = b.dataset.base;
+  if (BASES[id].key && !MTKEY) { needKey = true; renderLayers(); const k = $('kin'); if (k) k.focus(); return; }
+  setBase(id); openLayers(false);
+});
+$('layers').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = ($('kin').value || '').trim(), v = cleanKey(raw);
+  if (raw && !v) { toast('That doesn’t look like a MapTiler key. Paste the key itself (or the map link that contains ?key=).'); return; }
+  MTKEY = v || BUILTIN_KEY; try { if (v) localStorage.setItem('trekk-maptiler-key', v); else localStorage.removeItem('trekk-maptiler-key'); } catch (err) {}
+  needKey = false; setBase('outdoor'); openLayers(false);
+});
+document.addEventListener('click', e => { if ($('layers').classList.contains('on') && e.target.isConnected && !e.target.closest('#layers,#layersBtn')) openLayers(false); });
+(function () {
+  let id = '';
+  try { id = localStorage.getItem('trekk-map-base') || ''; } catch (e) {}
+  if (!BASES[id] || (BASES[id].key && !MTKEY)) id = 'outdoor';
+  setBase(id, true, true);
+})();
+
+function renderAll() { layout(); renderBar(); renderGuide(); if (APP) renderDates(); if (UI.trips) renderIdeas(); if (RT.day >= 0 && !days()[RT.day]) closeRoutes(true); renderElev(); draw(); }
+if (APP) {
+  try { const v = sessionStorage.getItem('trekk-plan-date:' + APP.qs); if (v && CHS === null) CHS = +v; } catch (e) {}
+  if (APP.preset && APP.preset.bt) { CHS = dnum(APP.preset.bt); saveCh(); }
+  bindDates(); loadAvail(); loadTrips();
+  if (!(APP.preset && APP.preset.bs)) { UI.trips = true; $('trips').classList.add('open'); $('tripsBtn').setAttribute('aria-expanded', 'true'); }
+}
+renderAll();
+if (mode() === 'plan') frame();
+}
+</script>
+</body>
+</html>

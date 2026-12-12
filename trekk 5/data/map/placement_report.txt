@@ -1,0 +1,68 @@
+TRAILHEADS
+TH-BA: trail end at the road nearest the published position (84 m away), on the trail to CIG (2.7 mi along the map's line vs 4.8 mi published)
+TH-SK: trail end at the road nearest the published position (6 m away), on the trail to CBG (5.7 mi along the map's line vs 7.0 mi published)
+TH-NK: trail end at the road nearest the published position (12 m away), on the trail to CCG (5.1 mi along the map's line vs 6.8 mi published)
+TH-HER: trail end at the road nearest the published position (951 m away), on the trail to BM7 (3.8 mi along the map's line vs 8.2 mi published)
+TH-GV: trail end at the road nearest the published position (20 m away), on the trail to BF5 (2.6 mi along the map's line vs 3.0 mi published)
+TH-TAN: trail end at the road nearest the published position (165 m away), on the trail to BB9 (5.1 mi along the map's line vs 9.0 mi published)
+TH-NH: trail end at the road nearest the published position (804 m away), on the trail to BD9-BED (1.7 mi along the map's line vs 4.9 mi published)
+TH-SB: trail end at the road nearest the published position (22 m away), on the trail to BQ9-BC (2.3 mi along the map's line vs 5.7 mi published)
+TH-SWP: trail end at the road nearest the published position (336 m away), on the trail to AS9-SC (7.2 mi along the map's line vs 10.3 mi published)
+TH-NAN-W: published position (no trail end matched)
+TH-NAN-N: published position (no trail end matched)
+TH-MP: trail end at the road nearest the published position (65 m away), on the trail to TH-IH (5.8 mi along the map's line vs 8.9 mi published)
+TH-IH: trail end at the road nearest the published position (495 m away), on the trail to TH-MP (8.2 mi along the map's line vs 8.9 mi published)
+TH-DV: published position (no trail end matched)
+TH-CF: trail end at the road nearest the published position (3273 m away), on the trail to NA1 (2.0 mi along the map's line vs 2.1 mi published)
+TH-RID: published position (no trail end matched)
+TH-SOAP: published position (no trail end matched)
+TH-SC: trail end at the road nearest the published position (5224 m away), on the trail to AC9 (2.7 mi along the map's line vs 6.5 mi published)
+TH-SOW: trail end at the road nearest the published position (1733 m away), on the trail to LA9-KH (3.3 mi along the map's line vs 5.0 mi published)
+TH-ER: published position (no trail end matched)
+TH-HER: override - Read off the NPS map: where the Hermit Trail leaves the end of Hermit Road (Hermits Rest)
+TH-NH: override - Read off the NPS map: where the New Hance Trail meets Desert View Drive
+TH-SC: override - Read off the NPS map: rim end of the South Canyon route at the road
+TH-ER: override - Read off the NPS map: rim end of the Waldron Trail at Rowe Well Road access
+TH-NAN-W: override - Read off the NPS map: end of the Saddle Mountain road where the Nankoweap Trail begins
+WP-NANTH: override - Read off the NPS map: junction of the Nankoweap Trail and the Saddle Mountain (Kaibab NF) trail
+TH-NAN-N: override - Approximate: the Kaibab NF Saddle Mountain trail runs past the map's edge toward House Rock Valley
+TH-SOW: override - Approximate: where the Kanab Canyon trail leaves the park toward Sowats Point
+
+NOT PLACED (1): WP-SA9TH
+
+PAIRS: 94 traced 60
+FLAGGED
+AA9>AB0: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 3.2 mi)
+AA9>AB9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 8.3 mi)
+AB0>AB9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 5.2 mi)
+AB0>AC9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 18.6 mi)
+AB9>AC9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 13.4 mi)
+AC9>AD9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 9.4 mi)
+AD9>AE9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 5.7 mi)
+AE9>AF9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 6.8 mi)
+AF9>AG9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 3.9 mi)
+AJ9>AK9-CC: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 0.0 mi)
+AK9-SW>WP-CCJ: not on an NPS trail line (straight line; NPS 1.7 mi, map path 6.0 mi, straight 3.3 mi)
+AY9>TH-IH: not on an NPS trail line (straight line; NPS 6.3 mi, map path 0.0 mi, straight 3.1 mi)
+BB9>BC9-CA: not on an NPS trail line (straight line; NPS 3.0 mi, map path 9.8 mi, straight 3.6 mi)
+BD9-BED>BD9-HR: not on an NPS trail line (straight line; NPS 1.6 mi, map path 0.0 mi, straight 0.0 mi)
+BJ9-LT>BJ9-CR: not on an NPS trail line (straight line; NPS 3.5 mi, map path 0.0 mi, straight 0.0 mi)
+BM7>BN9: not on an NPS trail line (straight line; NPS 5.0 mi, map path 0.0 mi, straight 1.7 mi)
+BN9>BO9-SL: not on an NPS trail line (straight line; NPS 5.3 mi, map path 0.0 mi, straight 4.9 mi)
+BP9-SE>BQ9-BC: not on an NPS trail line (straight line; NPS 3.8 mi, map path 11.6 mi, straight 3.1 mi)
+BQ9-BC>BR9-CC: not on an NPS trail line (straight line; NPS 3.3 mi, map path 0.0 mi, straight 2.6 mi)
+BQ9-BC>WP-ESP: not on an NPS trail line (straight line; NPS 4.3 mi, map path 1.8 mi, straight 1.3 mi)
+CBG>WP-CCJ: not on an NPS trail line (straight line; NPS 0.7 mi, map path 2.5 mi, straight 1.5 mi)
+SF9>SG9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 13.0 mi)
+SG9>SH9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 12.4 mi)
+SH9>SI9: not on an NPS trail line (straight line; NPS None mi, map path 0.0 mi, straight 3.6 mi)
+TH-ER>SC9: not on an NPS trail line (straight line; NPS 3.5 mi, map path 0.0 mi, straight 4.9 mi)
+TH-MP>AY9: not on an NPS trail line (straight line; NPS 2.6 mi, map path 0.0 mi, straight 1.9 mi)
+TH-NAN-N>WP-NANTH: not on an NPS trail line (straight line; NPS 3.5 mi, map path 0.0 mi, straight 9.3 mi)
+TH-NAN-W>WP-NANTH: not on an NPS trail line (straight line; NPS 3.0 mi, map path 0.0 mi, straight 2.1 mi)
+TH-RID>AB9: not on an NPS trail line (straight line; NPS 4.0 mi, map path 0.0 mi, straight 3.8 mi)
+TH-SB>WP-ESP: not on an NPS trail line (straight line; NPS 1.4 mi, map path 0.6 mi, straight 0.3 mi)
+TH-SOAP>AB0: not on an NPS trail line (straight line; NPS 4.5 mi, map path 0.0 mi, straight 3.6 mi)
+WP-BTTJ>BN9: not on an NPS trail line (straight line; NPS 0.4 mi, map path 0.0 mi, straight 2.4 mi)
+WP-MUAVN>AT9: not on an NPS trail line (straight line; NPS 1.0 mi, map path 0.0 mi, straight 3.1 mi)
+WP-NANTH>AE9: not on an NPS trail line (straight line; NPS 11.0 mi, map path 0.0 mi, straight 3.0 mi)

@@ -1,0 +1,48 @@
+# Render blueprint: one web service with a persistent disk for the live data and the alerts database.
+# About $7.25/month: the Starter instance (always on, so the scraper and alerts never sleep) + a 1 GB disk.
+# The free instance can't be used: it sleeps, can't have a disk, and can't send email over SMTP.
+services:
+  - type: web
+    name: trekk
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance
+    healthCheckPath: /healthz
+    disk:
+      name: trekk-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TREKK_STATE_DIR
+        value: /var/data
+      - key: TREKK_BASE_URL
+        sync: false          # e.g. https://trekk.onrender.com (used in alert links)
+      - key: TREKK_CONTACT_EMAIL
+        sync: false
+      - key: TREKK_SCRAPE_INTERVAL_MIN
+        value: "30"            # full sweep of every campsite
+      - key: TREKK_HOT_INTERVAL_MIN
+        value: "5"             # quick check of just the nights people are watching
+      - key: TREKK_SCRAPE_ON_START
+        value: "true"
+      - key: TREKK_ADMIN_TOKEN
+        generateValue: true
+      - key: TREKK_ADMIN_EMAIL
+        sync: false          # gets an email when checks or alerts keep failing
+      - key: TREKK_EMAIL_FROM
+        sync: false          # e.g. alerts@yourdomain.com (a domain you verified with Resend)
+      - key: RESEND_API_KEY
+        sync: false          # email over HTTPS (recommended). Or fill in the SMTP_* keys instead.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false

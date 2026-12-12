@@ -1,0 +1,79 @@
+name,kind,target,trailhead,note
+# Names the NPS uses in closure and water notices, mapped onto the network. Every place, trailhead,
+# named node and trail in grand_canyon_network.xlsx is added automatically; this file only adds
+# other names (old names, nicknames, bridges, water stations) and names to ignore.
+# kind: place | trailhead | node | step (two node ids joined by >) | trail | water | ignore
+Indian Garden,place,CIG,,old name of Havasupai Gardens (renamed 2022)
+Indian Gardens,place,CIG,,
+Havasupai Garden,place,CIG,,
+Havasupai Gardens Campground,place,CIG,,
+Phantom Ranch,place,CBG,,Bright Angel Campground is part of Phantom Ranch
+Bright Angel Campground,place,CBG,,
+Phantom Ranch Canteen,place,CBG,,
+Phantom Ranch cabins,place,CBG,,
+Cottonwood Campground,place,CCG,,
+Cottonwood Camp,place,CCG,,
+Black Bridge,step,WP-TIPOFF>CBG,,Kaibab Suspension Bridge: the South Kaibab Trail's river crossing
+Kaibab Suspension Bridge,step,WP-TIPOFF>CBG,,
+Kaibab Bridge,step,WP-TIPOFF>CBG,,
+Silver Bridge,step,WP-RRH>CBG,,Bright Angel Suspension Bridge: the River Trail's river crossing
+Bright Angel Suspension Bridge,step,WP-RRH>CBG,,
+River Resthouse,node,WP-RRH,,
+Tip-Off,node,WP-TIPOFF,,
+Tipoff,node,WP-TIPOFF,,
+The Tipoff,node,WP-TIPOFF,,
+3-Mile Resthouse,node,WP-3MRH,,
+Three-Mile Resthouse,node,WP-3MRH,,
+1.5-Mile Resthouse,node,WP-15MRH,,
+Mile-and-a-Half Resthouse,node,WP-15MRH,,
+Supai Tunnel,node,WP-SUPAI,,
+Roaring Springs,node,WP-ROAR,,
+Manzanita,node,WP-MANZ,,
+Manzanita Day Use Area,node,WP-MANZ,,
+Manzanita Rest Area,node,WP-MANZ,,
+Hermits Rest,trailhead,TH-HER,,
+Hermit's Rest,trailhead,TH-HER,,
+Lipan Point,trailhead,TH-TAN,,
+Grandview Point,trailhead,TH-GV,,
+Yaki Point,trailhead,TH-SK,,the South Kaibab Trailhead is on Yaki Point Road
+Bright Angel Trail,trail,Bright Angel Trail,TH-BA,
+South Kaibab Trail,trail,South Kaibab Trail,TH-SK,
+North Kaibab Trail,trail,North Kaibab Trail,TH-NK,
+Hermit Trail,trail,Hermit Trail,TH-HER,
+Grandview Trail,trail,Grandview Trail,TH-GV,
+New Hance Trail,trail,New Hance Trail,TH-NH,
+Tanner Trail,trail,Tanner Trail,TH-TAN,
+South Bass Trail,trail,South Bass Trail,TH-SB,
+North Bass Trail,trail,North Bass Trail,TH-SWP,
+Thunder River Trail,trail,Thunder River Trail,TH-IH,
+Bill Hall Trail,trail,Bill Hall Trail,TH-MP,
+Nankoweap Trail,trail,Nankoweap Trail,TH-NAN-W,
+Boucher Trail,trail,Boucher Trail,,
+Tonto Trail,trail,Tonto Trail,,
+River Trail,trail,River Trail,,
+Clear Creek Trail,trail,Clear Creek Trail,,
+Bright Angel Trailhead,water,TH-BA,,water station
+South Kaibab Trailhead,water,TH-SK,,water station
+North Kaibab Trailhead,water,TH-NK,,water station
+Supai Tunnel,water,WP-SUPAI,,water station
+Manzanita,water,WP-MANZ,,water station
+Cottonwood Campground,water,CCG,,water station
+Cottonwood,water,CCG,,water station
+Phantom Ranch,water,CBG,,water station
+Phantom Ranch Canteen,water,CBG,,water station
+Bright Angel Campground,water,CBG,,water station
+Phantom Delta Restroom,water,CBG,,water station
+Phantom Boat Beach,water,CBG,,water station
+Havasupai Gardens,water,CIG,,water station
+Indian Garden,water,CIG,,water station
+Three-Mile Resthouse,water,WP-3MRH,,water station
+3-Mile Resthouse,water,WP-3MRH,,water station
+Mile-and-a-Half Resthouse,water,WP-15MRH,,water station
+1.5-Mile Resthouse,water,WP-15MRH,,water station
+Hermits Rest,water,TH-HER,,water station
+North Rim,water,NORTH-RIM,,all North Rim water (no single trail point)
+Boat Beach,ignore,,,river beach at Phantom Ranch; not on a hiking route
+Plateau Point,ignore,,,day-hike spur; no campsite
+Plateau Point Trail,ignore,,,day-hike spur; no campsite
+Colorado River,ignore,,,
+Grand Canyon,ignore,,,

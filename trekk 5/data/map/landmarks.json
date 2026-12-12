@@ -1,0 +1,436 @@
+{
+"LM-OOHAAH": {
+"name": "Ooh Aah Point",
+"kind": "viewpoint",
+"anchor": "TH-SK>WP-CEDAR",
+"side_trip": false,
+"about": "A short way down the South Kaibab: the first big open view into the canyon",
+"sources": "NPS South Kaibab Trail guide; Wildland Trekking (South Kaibab - Bright Angel loop)",
+"xy": [
+6725.7,
+5125.0
+],
+"lat": 36.063366,
+"lon": -112.088926
+},
+"LM-CEDAR": {
+"name": "Cedar Ridge",
+"kind": "viewpoint",
+"anchor": "WP-CEDAR",
+"side_trip": false,
+"about": "Flat ridge with wide views and a restroom; a classic first stop",
+"sources": "NPS South Kaibab Trail guide; Wildland Trekking",
+"xy": [
+6724.5,
+5055.6
+],
+"lat": 36.070069,
+"lon": -112.089161
+},
+"LM-SKEL": {
+"name": "Skeleton Point",
+"kind": "viewpoint",
+"anchor": "WP-SKEL",
+"side_trip": false,
+"about": "Where the Colorado River first comes into view on the South Kaibab",
+"sources": "NPS South Kaibab Trail guide; Wildland Trekking",
+"xy": [
+6754.0,
+4906.4
+],
+"lat": 36.084514,
+"lon": -112.085849
+},
+"LM-TIPOFF": {
+"name": "The Tipoff",
+"kind": "viewpoint",
+"anchor": "WP-TIPOFF",
+"side_trip": false,
+"about": "Edge of the Tonto Platform above the Inner Gorge; the Tonto Trail heads east and west from here",
+"sources": "NPS South Kaibab Trail guide; Wildland Trekking",
+"xy": [
+6818.8,
+4837.5
+],
+"lat": 36.09124,
+"lon": -112.078228
+},
+"LM-BLACKBRIDGE": {
+"name": "Black Bridge",
+"kind": "bridge",
+"anchor": "WP-TIPOFF>CBG",
+"side_trip": false,
+"about": "Kaibab Suspension Bridge: the South Kaibab Trail crosses the Colorado River through a rock tunnel and over this bridge",
+"sources": "NPS corridor trail guides",
+"xy": [
+6713.6,
+4730.5
+],
+"lat": 36.101464,
+"lon": -112.090892
+},
+"LM-SILVER": {
+"name": "Silver Bridge",
+"kind": "bridge",
+"anchor": "WP-RRH>CBG",
+"side_trip": false,
+"about": "The River Trail's crossing of the Colorado River (it also carries the Transcanyon Waterline)",
+"sources": "NPS corridor trail guides; Wildland Trekking (Rim to Rim)",
+"xy": [
+6684.0,
+4760.3
+],
+"lat": 36.098553,
+"lon": -112.094376
+},
+"LM-PHANTOM": {
+"name": "Phantom Ranch",
+"kind": "historic",
+"anchor": "CBG",
+"side_trip": false,
+"about": "Historic lodge and canteen next to Bright Angel Campground at the bottom of the canyon",
+"sources": "NPS; Wildland Trekking (Rim to Rim)",
+"xy": [
+6671.6,
+4731.9
+],
+"lat": 36.101283,
+"lon": -112.09589
+},
+"LM-RIBBON": {
+"name": "Ribbon Falls",
+"kind": "waterfall",
+"anchor": "CBG>CCG",
+"side_trip": true,
+"about": "Waterfall on a short side trail off the North Kaibab between Phantom Ranch and Cottonwood",
+"sources": "Wildland Trekking (Rim to Rim); NPS North Kaibab Trail guide",
+"xy": [
+7006.3,
+4205.3
+],
+"lat": 36.152513,
+"lon": -112.05673
+},
+"LM-ROARING": {
+"name": "Roaring Springs",
+"kind": "spring",
+"anchor": "WP-ROAR",
+"side_trip": false,
+"about": "Springs pouring out of the cliff below the North Rim; the source of the park's water pipeline",
+"sources": "NPS North Kaibab Trail guide",
+"xy": [
+7216.0,
+3852.7
+],
+"lat": 36.186794,
+"lon": -112.032198
+},
+"LM-SUPAI": {
+"name": "Supai Tunnel",
+"kind": "landmark",
+"anchor": "WP-SUPAI",
+"side_trip": false,
+"about": "A tunnel blasted through the rock on the upper North Kaibab Trail",
+"sources": "NPS North Kaibab Trail guide",
+"xy": [
+7096.0,
+3635.8
+],
+"lat": 36.207624,
+"lon": -112.046777
+},
+"LM-SANTAMARIA": {
+"name": "Santa Maria Spring",
+"kind": "spring",
+"anchor": "WP-SMS",
+"side_trip": false,
+"about": "Shaded stone rest house built around a small spring on the Hermit Trail",
+"sources": "NPS (Hermit Trail); Wildland Trekking (Hermit to Bright Angel)",
+"xy": [
+5613.5,
+5136.6
+],
+"lat": 36.06097,
+"lon": -112.221234
+},
+"LM-HERMITRAPIDS": {
+"name": "Hermit Rapids",
+"kind": "rapid",
+"anchor": "BM8",
+"side_trip": true,
+"about": "Big Colorado River rapid at the mouth of Hermit Creek; an easy side hike from Hermit Creek camp",
+"sources": "Wildland Trekking (Hermit to Bright Angel); NPS",
+"xy": [
+5719.8,
+4740.6
+],
+"lat": 36.099353,
+"lon": -112.209173
+},
+"LM-MONUMENT": {
+"name": "The Monument",
+"kind": "landmark",
+"anchor": "BL7",
+"side_trip": false,
+"about": "The tall rock spire that gives Monument Creek its name",
+"sources": "The Big Outside (Hermits Rest to Bright Angel); NPS",
+"xy": [
+5907.8,
+4916.3
+],
+"lat": 36.082603,
+"lon": -112.18654
+},
+"LM-GRANITERAPIDS": {
+"name": "Granite Rapids",
+"kind": "rapid",
+"anchor": "BL8",
+"side_trip": true,
+"about": "Rapid and beach at the bottom of Monument Creek",
+"sources": "NPS Tonto Trail guide; The Big Outside",
+"xy": [
+5951.1,
+4761.8
+],
+"lat": 36.097579,
+"lon": -112.181611
+},
+"LM-HORSESHOE": {
+"name": "Horseshoe Mesa mines",
+"kind": "historic",
+"anchor": "BF5",
+"side_trip": false,
+"about": "Old copper mine ruins and cabins on Horseshoe Mesa",
+"sources": "NPS Grandview Trail guide",
+"xy": [
+7681.1,
+5583.3
+],
+"lat": 36.020068,
+"lon": -111.974704
+},
+"LM-HANCERAPIDS": {
+"name": "Hance Rapids",
+"kind": "rapid",
+"anchor": "BD9-HR",
+"side_trip": false,
+"about": "One of the canyon's big rapids where Red Canyon meets the river",
+"sources": "Wildland Trekking (Grandview to New Hance); NPS New Hance guide",
+"xy": [
+8139.1,
+5436.9
+],
+"lat": 36.034642,
+"lon": -111.920403
+},
+"LM-TANNERBEACH": {
+"name": "Tanner Beach and Rapids",
+"kind": "rapid",
+"anchor": "BB9",
+"side_trip": false,
+"about": "Wide beach at the river at the bottom of the Tanner Trail",
+"sources": "NPS Tanner Trail guide; The Big Outside (South Kaibab to Lipan Point)",
+"xy": [
+8956.7,
+5036.6
+],
+"lat": 36.074024,
+"lon": -111.823557
+},
+"LM-75MILE": {
+"name": "75-Mile Saddle",
+"kind": "viewpoint",
+"anchor": "WP-75S",
+"side_trip": false,
+"about": "Saddle on the upper Tanner Trail with views down Seventyfive Mile Canyon",
+"sources": "NPS Tanner Trail guide",
+"xy": [
+8762.2,
+5360.9
+],
+"lat": 36.042531,
+"lon": -111.846368
+},
+"LM-LIPAN": {
+"name": "Lipan Point",
+"kind": "viewpoint",
+"anchor": "TH-TAN",
+"side_trip": false,
+"about": "Rim overlook with one of the widest views of the river from the South Rim",
+"sources": "NPS Tanner Trail guide",
+"xy": [
+8728.2,
+5450.9
+],
+"lat": 36.033807,
+"lon": -111.850319
+},
+"LM-GRANDVIEW": {
+"name": "Grandview Point",
+"kind": "viewpoint",
+"anchor": "TH-GV",
+"side_trip": false,
+"about": "Rim overlook at the top of the Grandview Trail",
+"sources": "NPS Grandview Trail guide",
+"xy": [
+7573.1,
+5801.9
+],
+"lat": 35.998844,
+"lon": -111.987284
+},
+"LM-HERMITSREST": {
+"name": "Hermits Rest",
+"kind": "historic",
+"anchor": "TH-HER",
+"side_trip": false,
+"about": "Historic stone rest house at the end of Hermit Road with restrooms and water",
+"sources": "Wildland Trekking (Hermit to Bright Angel); NPS",
+"xy": [
+5692.0,
+5144.0
+],
+"lat": 36.06035,
+"lon": -112.211884
+},
+"LM-THUNDER": {
+"name": "Thunder River",
+"kind": "waterfall",
+"anchor": "AM9>AW7",
+"side_trip": false,
+"about": "A river that bursts out of a cave in the cliff and falls to Tapeats Creek",
+"sources": "The Big Outside (Thunder River - Deer Creek); NPS Thunder River guide",
+"xy": [
+3615.9,
+1651.2
+],
+"lat": 36.394966,
+"lon": -112.465142
+},
+"LM-DEERCREEK": {
+"name": "Deer Creek Falls",
+"kind": "waterfall",
+"anchor": "AX7",
+"side_trip": false,
+"about": "Waterfall pouring out of a narrow slot near the Colorado River",
+"sources": "The Big Outside (Thunder River - Deer Creek); NPS",
+"xy": [
+3280.2,
+1640.4
+],
+"lat": 36.39551,
+"lon": -112.505266
+},
+"LM-TAPEATS": {
+"name": "Tapeats Creek",
+"kind": "creek",
+"anchor": "AW7",
+"side_trip": false,
+"about": "Big clear creek with campsites; Thunder River joins it",
+"sources": "The Big Outside; NPS Thunder River guide",
+"xy": [
+3719.0,
+1696.9
+],
+"lat": 36.390703,
+"lon": -112.452743
+},
+"LM-SURPRISE": {
+"name": "Surprise Valley",
+"kind": "landmark",
+"anchor": "AM9",
+"side_trip": false,
+"about": "Wide hot bowl between Thunder River and Deer Creek",
+"sources": "NPS Thunder River guide",
+"xy": [
+3531.4,
+1646.5
+],
+"lat": 36.395296,
+"lon": -112.475245
+},
+"LM-ESPLANADE": {
+"name": "The Esplanade",
+"kind": "viewpoint",
+"anchor": "AY9",
+"side_trip": false,
+"about": "Red sandstone terrace with big views below the North Rim",
+"sources": "NPS Thunder River guide",
+"xy": [
+3666.5,
+1386.1
+],
+"lat": 36.420645,
+"lon": -112.459576
+},
+"LM-MONUMENTPT": {
+"name": "Monument Point",
+"kind": "viewpoint",
+"anchor": "TH-MP",
+"side_trip": false,
+"about": "Rim point at the start of the Bill Hall Trail",
+"sources": "NPS Thunder River guide",
+"xy": [
+3916.1,
+1244.0
+],
+"lat": 36.434731,
+"lon": -112.429999
+},
+"LM-NANKOWEAP": {
+"name": "Nankoweap Granaries",
+"kind": "historic",
+"anchor": "AE9",
+"side_trip": true,
+"about": "Ancestral Puebloan granaries high above the river; a steep side hike from Nankoweap Creek",
+"sources": "NPS (Nankoweap)",
+"xy": [
+8179.1,
+2803.9
+],
+"lat": 36.289052,
+"lon": -111.91861
+},
+"LM-CHEYAVA": {
+"name": "Cheyava Falls",
+"kind": "waterfall",
+"anchor": "AK9",
+"side_trip": true,
+"about": "Seasonal waterfall at the head of Clear Creek; a long side hike from camp",
+"sources": "NPS Clear Creek Trail guide",
+"xy": [
+7385.1,
+4599.9
+],
+"lat": 36.114782,
+"lon": -112.011119
+},
+"LM-ROYALARCH": {
+"name": "Royal Arch",
+"kind": "landmark",
+"anchor": "BR9-RA",
+"side_trip": false,
+"about": "Large natural arch on the Royal Arch route",
+"sources": "NPS (South Bass / Royal Arch)",
+"xy": [
+3977.1,
+3527.9
+],
+"lat": 36.214218,
+"lon": -112.418702
+},
+"LM-BASSBOAT": {
+"name": "Bass's boat",
+"kind": "historic",
+"anchor": "BQ9-RV",
+"side_trip": false,
+"about": "An old boat chained above the beach at the bottom of the South Bass Trail",
+"sources": "NPS South Bass Trail guide",
+"xy": [
+4360.1,
+3631.9
+],
+"lat": 36.204704,
+"lon": -112.372875
+}
+}

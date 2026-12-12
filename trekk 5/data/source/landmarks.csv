@@ -1,0 +1,32 @@
+id,name,kind,anchor,side_trip,about,sources
+LM-OOHAAH,Ooh Aah Point,viewpoint,TH-SK>WP-CEDAR@0.6,no,A short way down the South Kaibab: the first big open view into the canyon,NPS South Kaibab Trail guide; Wildland Trekking (South Kaibab - Bright Angel loop)
+LM-CEDAR,Cedar Ridge,viewpoint,WP-CEDAR,no,Flat ridge with wide views and a restroom; a classic first stop,NPS South Kaibab Trail guide; Wildland Trekking
+LM-SKEL,Skeleton Point,viewpoint,WP-SKEL,no,Where the Colorado River first comes into view on the South Kaibab,NPS South Kaibab Trail guide; Wildland Trekking
+LM-TIPOFF,The Tipoff,viewpoint,WP-TIPOFF,no,Edge of the Tonto Platform above the Inner Gorge; the Tonto Trail heads east and west from here,NPS South Kaibab Trail guide; Wildland Trekking
+LM-BLACKBRIDGE,Black Bridge,bridge,WP-TIPOFF>CBG@0.85,no,Kaibab Suspension Bridge: the South Kaibab Trail crosses the Colorado River through a rock tunnel and over this bridge,NPS corridor trail guides
+LM-SILVER,Silver Bridge,bridge,WP-RRH>CBG@0.8,no,The River Trail's crossing of the Colorado River (it also carries the Transcanyon Waterline),NPS corridor trail guides; Wildland Trekking (Rim to Rim)
+LM-PHANTOM,Phantom Ranch,historic,CBG,no,Historic lodge and canteen next to Bright Angel Campground at the bottom of the canyon,NPS; Wildland Trekking (Rim to Rim)
+LM-RIBBON,Ribbon Falls,waterfall,CBG>CCG@0.76,yes,Waterfall on a short side trail off the North Kaibab between Phantom Ranch and Cottonwood,Wildland Trekking (Rim to Rim); NPS North Kaibab Trail guide
+LM-ROARING,Roaring Springs,spring,WP-ROAR,no,Springs pouring out of the cliff below the North Rim; the source of the park's water pipeline,NPS North Kaibab Trail guide
+LM-SUPAI,Supai Tunnel,landmark,WP-SUPAI,no,A tunnel blasted through the rock on the upper North Kaibab Trail,NPS North Kaibab Trail guide
+LM-SANTAMARIA,Santa Maria Spring,spring,WP-SMS,no,Shaded stone rest house built around a small spring on the Hermit Trail,NPS (Hermit Trail); Wildland Trekking (Hermit to Bright Angel)
+LM-HERMITRAPIDS,Hermit Rapids,rapid,BM8,yes,Big Colorado River rapid at the mouth of Hermit Creek; an easy side hike from Hermit Creek camp,Wildland Trekking (Hermit to Bright Angel); NPS
+LM-MONUMENT,The Monument,landmark,BL7,no,The tall rock spire that gives Monument Creek its name,The Big Outside (Hermits Rest to Bright Angel); NPS
+LM-GRANITERAPIDS,Granite Rapids,rapid,BL8,yes,Rapid and beach at the bottom of Monument Creek,NPS Tonto Trail guide; The Big Outside
+LM-HORSESHOE,Horseshoe Mesa mines,historic,BF5,no,Old copper mine ruins and cabins on Horseshoe Mesa,NPS Grandview Trail guide
+LM-HANCERAPIDS,Hance Rapids,rapid,BD9-HR,no,One of the canyon's big rapids where Red Canyon meets the river,Wildland Trekking (Grandview to New Hance); NPS New Hance guide
+LM-TANNERBEACH,Tanner Beach and Rapids,rapid,BB9,no,Wide beach at the river at the bottom of the Tanner Trail,NPS Tanner Trail guide; The Big Outside (South Kaibab to Lipan Point)
+LM-75MILE,75-Mile Saddle,viewpoint,WP-75S,no,Saddle on the upper Tanner Trail with views down Seventyfive Mile Canyon,NPS Tanner Trail guide
+LM-LIPAN,Lipan Point,viewpoint,TH-TAN,no,Rim overlook with one of the widest views of the river from the South Rim,NPS Tanner Trail guide
+LM-GRANDVIEW,Grandview Point,viewpoint,TH-GV,no,Rim overlook at the top of the Grandview Trail,NPS Grandview Trail guide
+LM-HERMITSREST,Hermits Rest,historic,TH-HER,no,Historic stone rest house at the end of Hermit Road with restrooms and water,Wildland Trekking (Hermit to Bright Angel); NPS
+LM-THUNDER,Thunder River,waterfall,AM9>AW7@0.35,no,A river that bursts out of a cave in the cliff and falls to Tapeats Creek,The Big Outside (Thunder River - Deer Creek); NPS Thunder River guide
+LM-DEERCREEK,Deer Creek Falls,waterfall,AX7,no,Waterfall pouring out of a narrow slot near the Colorado River,The Big Outside (Thunder River - Deer Creek); NPS
+LM-TAPEATS,Tapeats Creek,creek,AW7,no,Big clear creek with campsites; Thunder River joins it,The Big Outside; NPS Thunder River guide
+LM-SURPRISE,Surprise Valley,landmark,AM9,no,Wide hot bowl between Thunder River and Deer Creek,NPS Thunder River guide
+LM-ESPLANADE,The Esplanade,viewpoint,AY9,no,Red sandstone terrace with big views below the North Rim,NPS Thunder River guide
+LM-MONUMENTPT,Monument Point,viewpoint,TH-MP,no,Rim point at the start of the Bill Hall Trail,NPS Thunder River guide
+LM-NANKOWEAP,Nankoweap Granaries,historic,AE9,yes,Ancestral Puebloan granaries high above the river; a steep side hike from Nankoweap Creek,NPS (Nankoweap)
+LM-CHEYAVA,Cheyava Falls,waterfall,AK9,yes,Seasonal waterfall at the head of Clear Creek; a long side hike from camp,NPS Clear Creek Trail guide
+LM-ROYALARCH,Royal Arch,landmark,BR9-RA,no,Large natural arch on the Royal Arch route,NPS (South Bass / Royal Arch)
+LM-BASSBOAT,Bass's boat,historic,BQ9-RV,no,An old boat chained above the beach at the bottom of the South Bass Trail,NPS South Bass Trail guide

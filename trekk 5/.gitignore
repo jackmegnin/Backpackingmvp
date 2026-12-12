@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+# live state the app writes (keep it out of git; on a server use TREKK_STATE_DIR=/var/data)
+data/availability.json
+data/trekk.sqlite3*
+data/*.salt
+data/.scrape.lock
+state/
+data/conditions.json
+data/conditions_decisions.json

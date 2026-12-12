@@ -1,0 +1,38 @@
+code,water_source,water_type,water_season,water_note,toilet,river_camp,views,shade,highlights,expert,sources
+# One row per campsite / use area. Facts only, in our own words, each with its source.
+# water_type: piped (NPS tap, on/off comes from the live NPS water status) | perennial (creek or spring that flows all year)
+#             | river (Colorado River; silty, settle and treat) | seasonal (cool season / after rain only) | dry (no water)
+# views: 1 ordinary, 2 good, 3 outstanding (only where a source calls the views out). shade: 0 none, 1 some, 2 good.
+# expert: how many of the expert trip lists (Wildland Trekking, The Big Outside) use this camp.
+CIG,Garden Creek,perennial,year-round,"Piped tap when on; Garden Creek flows by camp (treat it)",yes,no,2,2,"Cottonwood shade; side hike to Plateau Point",2,"NPS Bright Angel Trail guide; NPS Tonto Trail (Bright Angel-Hermit) guide; Wildland Trekking; The Big Outside"
+CBG,Bright Angel Creek,perennial,year-round,"Piped tap when on; Bright Angel Creek next to camp (treat it)",yes,yes,2,2,"Phantom Ranch canteen; next to the Colorado River",2,"NPS Bright Angel Trail guide; NPS South Kaibab Trail guide; Wildland Trekking; The Big Outside"
+CCG,Bright Angel Creek,perennial,year-round,"Piped tap in season; the creek is always close (treat it)",yes,no,2,1,"Side trip to Ribbon Falls",1,"NPS North Kaibab Trail guide; Wildland Trekking"
+BM7,Hermit Creek,perennial,year-round,"Flows all the way to the river (treat it)",yes,no,2,1,"Creek pools; short walk to Hermit Rapids",2,"NPS Hermit Trail guide; Wildland Trekking; The Big Outside"
+BM8,Hermit Creek,perennial,year-round,"Hermit Creek and the Colorado River (treat it)",no,yes,2,0,"Beach at Hermit Rapids",1,"NPS Hermit Trail guide; Wildland Trekking"
+BL7,Monument Creek,perennial,year-round,"Always water at or below the Tonto crossing (treat it)",yes,no,3,1,"The Monument spire; red cliffs",2,"NPS Tonto Trail (Bright Angel-Hermit) guide; Wildland Trekking; The Big Outside"
+BL8,Monument Creek and the Colorado River,river,year-round,"Monument Creek above camp or the river (treat it)",no,yes,3,0,"Beach at Granite Rapids; may share with river trips",1,"NPS Tonto Trail (Bright Angel-Hermit) guide; The Big Outside"
+BL6,Cedar Spring,seasonal,unreliable,"Tiny flow; don't count on it",no,no,2,0,"Quiet Tonto camp",0,"NPS Tonto Trail (Bright Angel-Hermit) guide"
+BL5,Salt Creek,seasonal,not recommended,"Highly mineralized; carry water in",yes,no,2,1,"Small shady alcove",0,"NPS Tonto Trail (Bright Angel-Hermit) guide"
+BL4,Horn Creek,dry,not recommended,"Horn Creek water is radioactive; carry water in",yes,no,2,0,"Close to Havasupai Gardens",0,"NPS Tonto Trail (Bright Angel-Hermit) guide"
+BN9,Boucher Creek,perennial,year-round,"Boucher Creek near the Tonto crossing (treat it)",no,no,2,1,"Boucher's old cabin site; walk down to the river",0,"NPS Boucher Trail guide"
+BJ9,Lonetree Canyon spring,seasonal,cool season,"Lone Tree: small amounts in cool weather; Cremation is dry all year",no,no,3,0,"Big Tonto Platform views",1,"NPS Tonto Trail (Grandview-South Kaibab) guide; The Big Outside"
+BH9,Grapevine Creek,perennial,year-round,"East arm usually flows; perennial further down (treat it)",no,no,2,1,"Deep Grapevine Canyon",1,"NPS Tonto Trail (Grandview-South Kaibab) guide; The Big Outside"
+BG9,Cottonwood Creek south spring,seasonal,cool season,"Southern spring usually flows in cool weather; may be dry in summer",no,no,2,1,"Below Horseshoe Mesa",0,"NPS Tonto Trail (Grandview-South Kaibab) guide; NPS Grandview Trail guide"
+BF5,Page (Miner's) Spring,seasonal,unreliable,"Spring below the mesa is unreliable; carry water",yes,no,3,0,"Mine ruins and wide views on Horseshoe Mesa",1,"NPS Grandview Trail guide; The Big Outside"
+BE9,Hance Creek,perennial,year-round,"Permanent water (treat it)",no,no,2,1,"Spring-fed creek oasis",2,"NPS Grandview Trail guide; Wildland Trekking; The Big Outside"
+BD9,Colorado River at Hance Rapids,river,year-round,"River water is often silty: settle it, then treat",no,yes,3,0,"Hance Rapids beach; dry camps above the Redwall have wide views",1,"NPS New Hance Trail guide; Wildland Trekking"
+BC9,Colorado River,river,year-round,"Only reliable water is the river (silty; settle and treat)",no,yes,2,0,"Escalante Route beaches",1,"NPS Escalante Route guide; The Big Outside"
+BB9,Colorado River at Tanner Beach,river,year-round,"The river is the only water (silty; settle and treat)",no,yes,3,0,"Tanner Beach and rapids",1,"NPS Tanner Trail guide; The Big Outside"
+BA9,Colorado River,river,year-round,"The river is the only water (silty; settle and treat)",no,yes,2,0,"Beamer Trail beaches",1,"NPS Beamer Trail guide; The Big Outside"
+AK9,Clear Creek,perennial,year-round,"Clear Creek; no water between Phantom Ranch and the creek",yes,no,2,1,"Side hike to Cheyava Falls",0,"NPS Clear Creek Trail guide"
+BP9,Colorado River,river,year-round,"Water only from potholes after rain or the river",no,no,2,0,"Western Tonto",0,"NPS South Bass Trail guide; NPS Tonto Trail (Boucher-South Bass) guide"
+BQ9,Colorado River,river,year-round,"The river is the only reliable water",no,yes,2,0,"Bass Beach and Bass's old boat",0,"NPS South Bass Trail guide"
+BR9,Royal Arch Creek,perennial,year-round,"Royal Arch Canyon (Redwall gorge) flows (treat it)",no,no,3,0,"Royal Arch",0,"NPS Royal Arch guide"
+AS9,Shinumo Creek,perennial,year-round,"Shinumo Creek; dangerous crossings in spring runoff",no,no,2,1,"Shinumo Creek and Bass Camp",0,"NPS North Bass Trail guide"
+AT9,White Creek,seasonal,intermittent,"White Creek flows are intermittent",no,no,2,1,"White Creek canyon",0,"NPS North Bass Trail guide"
+AE9,Nankoweap Creek,perennial,year-round,"Nankoweap Creek and the river (treat it)",no,no,3,1,"Nankoweap granaries side hike",0,"NPS Nankoweap Trail guide"
+AW7,Tapeats Creek,perennial,year-round,"Tapeats Creek (treat it)",yes,no,2,1,"Thunder River falls nearby",1,"NPS Thunder River Trail guide; The Big Outside"
+AW8,Tapeats Creek and the Colorado River,perennial,year-round,"Tapeats Creek near the river (treat it)",no,yes,2,1,"Mouth of Tapeats Creek",1,"NPS Thunder River Trail guide; The Big Outside"
+AX7,Deer Creek,perennial,year-round,"Deer Creek (treat it)",yes,no,3,1,"Deer Creek Falls and narrows",1,"NPS Thunder River Trail guide; The Big Outside"
+AM9,Esplanade potholes,dry,after rain only,"Surprise Valley is dry; many hikers cache water",no,no,2,0,"Surprise Valley",1,"NPS Thunder River Trail guide; The Big Outside"
+AY9,Esplanade potholes,dry,after rain only,"Pothole water only after rain; cache water",no,no,3,0,"Esplanade views",1,"NPS Thunder River Trail guide; The Big Outside"

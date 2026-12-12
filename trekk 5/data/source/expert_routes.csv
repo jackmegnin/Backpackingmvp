@@ -1,0 +1,12 @@
+id,name,trailheads,camps,source,url
+# Trips on expert "best of" lists. A route matches when it uses the two trailheads (either direction; one
+# trailhead twice = a loop from it) and, if camps are listed, stays at least at one of them. Facts only.
+r2r-wt,Rim to Rim,TH-NK|TH-BA,CCG;CBG;CIG,Wildland Trekking,https://wildlandtrekking.com/blog/5-best-grand-canyon-backpacking-trips/
+r2r-tbo,Rim to Rim,TH-NK|TH-SK,CBG;CCG,The Big Outside,https://thebigoutside.com/5-epic-grand-canyon-backpacking-trips-you-must-do/
+skba-wt,South Kaibab to Bright Angel,TH-SK|TH-BA,CBG;CIG,Wildland Trekking,https://wildlandtrekking.com/blog/5-best-grand-canyon-backpacking-trips/
+gvnh-wt,Grandview to New Hance,TH-GV|TH-NH,BE9;BD9,Wildland Trekking,https://wildlandtrekking.com/blog/5-best-grand-canyon-backpacking-trips/
+herba-wt,Hermit to Bright Angel,TH-HER|TH-BA,BM7;BL7;CIG,Wildland Trekking,https://wildlandtrekking.com/blog/5-best-grand-canyon-backpacking-trips/
+herba-tbo,Hermits Rest to Bright Angel,TH-HER|TH-BA,,The Big Outside,https://thebigoutside.com/5-epic-grand-canyon-backpacking-trips-you-must-do/
+sktan-tbo,South Kaibab to Lipan Point,TH-SK|TH-TAN,,The Big Outside,https://thebigoutside.com/5-epic-grand-canyon-backpacking-trips-you-must-do/
+skgv-tbo,South Kaibab to Grandview Point,TH-SK|TH-GV,,The Big Outside,https://thebigoutside.com/5-epic-grand-canyon-backpacking-trips-you-must-do/
+trdc-tbo,Thunder River - Deer Creek loop,TH-MP|TH-MP,AW7;AX7;AM9,The Big Outside,https://thebigoutside.com/5-epic-grand-canyon-backpacking-trips-you-must-do/
