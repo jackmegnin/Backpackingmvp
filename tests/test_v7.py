@@ -231,3 +231,17 @@ def test_texts_only_offered_when_twilio_is_set_up(settings, monkeypatch, seed_sn
                                        sms="1", phone="(602) 555-0143"))
         assert r.status_code == 422 and "Turn on email so we can alert you." in r.text
     FP.CHANNELS["sms"] = True
+
+
+# ---- v7.1 ---------------------------------------------------------------------------------------------------
+def test_booking_steps_say_trekk_cant_book(app):
+    t = text(app.get("/trip?" + TRIP).text)
+    assert "TREKK can’t book permits for you, so follow these steps:" in t
+
+
+def test_map_asks_start_then_finish_then_nights(app):
+    h = app.get("/plan?" + QM).text
+    assert "Step 2 of 3 · Choose where you’ll finish" in h and "Step 3 of 3 · Add a campsite for each night" in h
+    assert "const mode = () => !S.start ? 'start' : !S.end ? 'end' : 'plan';" in h
+    assert "your last night" in h and "Is ' + esc(" not in h               # the finish trailhead ends it: no "last night?" question
+    assert "The dotted line is the suggested way" in h

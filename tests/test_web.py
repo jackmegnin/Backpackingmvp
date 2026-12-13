@@ -176,7 +176,7 @@ def test_search_flow_back_and_next(app):
     assert ">Back<" in when and ">Next<" in when and ">Search<" not in when and "Date range" not in when
     assert ">Back<" in app.get("/length?lm=exact&n=3").text and ">Next<" in app.get("/length/range").text
     who = app.get("/who?g=2").text
-    assert ">Search<" in who and ">Back<" in who and ">Next<" not in who and "First time backpacking the Grand Canyon?" in who and 'href="/plan?' in who
+    assert ">Search<" in who and ">Back<" in who and ">Next<" not in who and "First time backpacking the Grand Canyon?" not in who and "Best if you’ve hiked the Grand Canyon before" in who and 'href="/plan?' in who
 
 
 def test_trail_graphic_all_green_or_grey(app):

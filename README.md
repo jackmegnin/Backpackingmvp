@@ -185,7 +185,9 @@ near a pin counts as a tap on it. Cards, the trip page and the PDF use the same 
 
 ## Route builder
 
-After Search, `/plan` opens the map. Tap a trailhead to start, a camp for each night, a trailhead to finish:
+After Search, `/plan` opens the map. Tap a trailhead to start, then the trailhead you'll finish at (the suggested
+way shows dotted, with the campsites on it ringed), then a camp for each night; tapping the finish again makes the
+last one your last night:
 
 - The line follows the trail network: the engine's day links, chained along the shortest path when two stops
   have no direct link (never through a trailhead). No freehand drawing, because permits are booked by camp.
@@ -293,7 +295,7 @@ scripts/build_relief.py      rebuild the map tiles (relief + trails) from data/s
 scripts/build_map.py, build_locations.py   NPS-map render (used by the PDF) / place locations from data/source
 scripts/fill_network.py      rebuilds the filled network from data/source (USGS / NPS sources in its tabs)
 scripts/check_independent.py independent check of route-finder output against the raw sheets
-tests/                 155 tests (pytest)
+tests/                 157 tests (pytest)
 ```
 
 ## Known limits

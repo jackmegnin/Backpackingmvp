@@ -38,6 +38,10 @@ body:has(.t-next input[name=mode][value=wait]:checked) .t-lbl-book{{display:none
 </style>"""
 
 
+NO_BOOKING = (f'<div style="font: 500 13px/1.45 {BODY}; color: {INK2}; margin: 2px 0 4px">TREKK can’t book permits for you, '
+              f'so follow these steps:</div>')
+
+
 def _people(n):
     return plural(n, 'person').replace('persons', 'people')
 
@@ -121,7 +125,7 @@ def booking_steps(net, trip, group, det, subs=None, title='On Recreation.gov'):
             items.append(f'Night {i + 1}, {_date(d)}: {nm} is full, so book another campsite for now{alt}')
     items.append('Tap <b>Book Now</b> and log in')
     lis = ''.join(f'<li><span class="t-n">{k + 1}</span><span>{t}</span></li>' for k, t in enumerate(items))
-    return (f'<div style="font: 800 16px {HEAD}; margin-bottom: 2px">{title}</div><ol class="t-steps">{lis}</ol>')
+    return (f'<div style="font: 800 16px {HEAD}; margin-bottom: 2px">{title}</div>{NO_BOOKING}<ol class="t-steps">{lis}</ol>')
 
 
 def swap_steps(net, trip, nights):
@@ -133,7 +137,7 @@ def swap_steps(net, trip, nights):
     items = ['On Recreation.gov, open <b>My Reservations</b> and pick this permit', 'Tap <b>Modify</b>'] + rows + [
         'Save the change before you print your permit']
     lis = ''.join(f'<li><span class="t-n">{k + 1}</span><span>{t}</span></li>' for k, t in enumerate(items))
-    return f'<div style="font: 800 16px {HEAD}; margin-bottom: 2px">Swap it in</div><ol class="t-steps">{lis}</ol>'
+    return f'<div style="font: 800 16px {HEAD}; margin-bottom: 2px">Swap it in</div>{NO_BOOKING}<ol class="t-steps">{lis}</ol>'
 
 
 def refund_line(trip, group, today):

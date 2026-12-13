@@ -24,8 +24,12 @@ def test_first_page_asks_where_when_who_and_next(app):
     assert "Find a backpacking trip you can book" in h and "Where?" in h and "Suggested" in h
     assert ">When<" in h and ">Who<" in h                              # the other questions as rows
     assert ">Next<" in h and ">Back<" not in h and ">Skip<" not in h    # the first page: Next only
-    assert 'href="/when"' in h and 'href="/plan?g=2"' in h             # Next goes on; Browse on a map opens the map
-    assert "Every trip with open campsites" in h and "Browse on a map" in h
+    assert 'href="/when?w=gc"' in h and 'href="/plan?w=gc&amp;g=2"' in h   # Next goes on; Browse on a map opens the map
+    assert "Browse on a map" in h
+    # test version: Grand Canyon is picked, "Anywhere" is greyed out, and the page says why
+    assert "Grand Canyon is the only national park for now" in h
+    assert 'class="t-opt t-off" disabled aria-disabled="true"' in h and "Coming soon" in h
+    assert h.index("Grand Canyon National Park") < h.index("Every trip with open campsites")
     assert "t-q-main" in h and "@media (min-width:1000px)" in h        # questions fill the screen; the computer layout
 
 

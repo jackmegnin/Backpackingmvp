@@ -419,6 +419,10 @@ button{cursor:pointer}
 
 /* phones: the trips panel is a full sheet, the next step a bottom sheet, the route strip keeps the stops */
 @media (max-width:640px){
+  #guide:not(.ask):not(.fin){flex-wrap:wrap;gap:8px 10px;position:relative;padding:10px 40px 10px 14px}
+  #guide:not(.ask):not(.fin) .dots{display:none}
+  #guide:not(.ask):not(.fin) .gt{flex:1 1 100%}
+  #guide:not(.ask):not(.fin) .gx{position:absolute;right:6px;top:6px}
   #search{left:10px;top:10px}
   #search.open{width:calc(100vw - 20px)}
   #tripsBtn{left:10px;top:66px;width:48px;height:56px}
@@ -758,8 +762,8 @@ const SKEY = APP ? 'trekk-plan:' + APP.qs : 'trekk-map-trip';
 try {
   const s = JSON.parse(localStorage.getItem(SKEY) || 'null');
   if (s && (!s.start || P[s.start]) && (!s.end || P[s.end])) {
-    const ns = (s.nights || []).filter(c => P[c]), fin = !!(s.end && s.done && ns.length);    // a finish counts once the trip was finished
-    S = {start: s.start || '', end: fin ? s.end : '', nights: ns, r: s.r || {}, v: s.v || {}, done: fin};
+    const ns = (s.nights || []).filter(c => P[c]);
+    S = {start: s.start || '', end: s.start ? s.end || '' : '', nights: s.start && s.end ? ns : [], r: s.r || {}, v: s.v || {}, done: !!(s.start && s.end && s.done && ns.length)};
   }
 } catch (e) {}
 if (APP && APP.preset && P[APP.preset.bs]) {          // opened from a trip (Open map, Back): show that trip
@@ -770,19 +774,21 @@ const UI = {search: false, trips: false, elev: false, tuck: false};
 try { const u = JSON.parse(localStorage.getItem('trekk-map-ui') || 'null'); if (u) { UI.elev = !!u.elev; UI.tuck = !!u.tuck; } } catch (e) {}
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const saveUI = () => { try { localStorage.setItem('trekk-map-ui', JSON.stringify({elev: UI.elev, tuck: UI.tuck})); } catch (e) {} };
-const mode = () => !S.start ? 'start' : 'plan';      // pick a start; then add nights; clicking a trailhead finishes the trip
-const pickEnd = () => !!S.start && !S.end && S.nights.length > 0;   // nights added, finish not chosen: trailheads are the next click
+const mode = () => !S.start ? 'start' : !S.end ? 'end' : 'plan';   // start trailhead, exit trailhead, then a campsite for each night
+const pickEnd = () => !!S.start && !!S.end && !S.done && S.nights.length > 0;   // nights added: clicking the exit trailhead makes the last one your last night
 const undoStack = [];
 function commit(next, msg, keepRoutes) {
   undoStack.push(JSON.stringify(S));
   if (undoStack.length > 50) undoStack.shift();
-  S = Object.assign({r: {}, v: {}}, next); save(); hidePop(); hideMenu();
+  S = Object.assign({r: {}, v: {}}, next);
+  if (!S.end || !S.nights.length) S.done = false;          // finished = a finish and at least one night
+  save(); hidePop(); hideMenu();
   if (!keepRoutes) closeRoutes(true);
   renderAll(); if (msg) toast(msg, true);
 }
 function undo() { if (!undoStack.length) return; S = JSON.parse(undoStack.pop()); save(); hidePop(); closeRoutes(true); renderAll(); toast('Undone'); }
 const stops = () => [S.start].concat(S.nights, S.end ? [S.end] : []);
-const planned = i => i < S.nights.length || !!S.end;       // a day is planned once you've picked where it ends
+const planned = i => i < S.nights.length || !!S.done;      // a day is planned once you've picked where it ends (the walk out: once you click the finish)
 const dayCol = i => planned(i) ? dayColor(i) : TODO;
 function days() {
   if (mode() !== 'plan') return [];
@@ -980,7 +986,7 @@ function fit(pts, maxZ) {
 function frame() {
   const m = mode();
   if (m === 'plan' && (S.nights.length || S.end)) { let pts = []; days().forEach(d => pts = pts.concat(d.pts)); stops().forEach(c => pts.push([P[c].x, P[c].y])); fit(pts); }
-  else if (m === 'plan') { const t = tree(S.start), pts = [[P[S.start].x, P[S.start].y]]; D.camps.forEach(c => { const d = t.dist[c.c]; if (d !== undefined && d <= MAXDAY) pts.push([c.x, c.y]); }); fit(pts); }
+  else if (m === 'end') { const t = tree(S.start), pts = [[P[S.start].x, P[S.start].y]]; D.trailheads.forEach(h => { if (t.dist[h.c] !== undefined) pts.push([h.x, h.y]); }); fit(pts); }
   else map.flyToBounds(SHEET, {duration: .6});
 }
 function frameDay(i, also) {
@@ -1048,7 +1054,7 @@ function draw() {
     const base = {weight: todo ? 4 : hi ? 8 : 5.5, opacity: todo ? .85 : dim ? .35 : 1, lineCap: 'round', lineJoin: 'round', className: 'rl'};
     const hook = ln => {
       ln.on('click', e => { L.DomEvent.stopPropagation(e); if (todo) askLast(); else openRoutes(i); });
-      ln.on('mouseover', e => { if (!RT.card) tipAt(e.originalEvent.clientX + 14, e.originalEvent.clientY + 14, todo ? 'Not planned yet<span>' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + ' if this is your last night</span>' : 'Day ' + (i + 1) + '<span>Click to change the way</span>'); });
+      ln.on('mouseover', e => { if (!RT.card) tipAt(e.originalEvent.clientX + 14, e.originalEvent.clientY + 14, todo ? todoTip(d) : 'Day ' + (i + 1) + '<span>Click to change the way</span>'); });
       ln.on('mouseout', () => { if (!RT.card) hideTip(); });
     };
     if (todo) { hook(L.polyline(d.pts.map(ll), Object.assign({color: TODO, dashArray: '2 9', lineCap: 'round'}, base)).addTo(lines)); return; }
@@ -1064,6 +1070,10 @@ function draw() {
     drawn.push(cells(d.pts));
   });
   const onRoute = new Set(); ds.forEach(d => d.via.forEach(v => onRoute.add(v)));
+  ds.forEach((d, i) => {                      // the suggested way you haven't planned yet: every campsite right on it counts as on the way
+    if (planned(i) || d.broken || d.pts.length < 2) return;
+    const g = cells(d.pts); D.camps.forEach(cp => { if (near(g, cp.x, cp.y, 12)) onRoute.add(cp.c); });
+  });
   const nightAt = {}; S.nights.forEach((c, i) => { (nightAt[c] = nightAt[c] || []).push(i + 1); });
   const pinBox = (c, r) => { const q = map.latLngToContainerPoint(at(c)); placed.push([q.x - r, q.y - r, 2 * r, 2 * r]); };
   const pe = pickEnd();
@@ -1079,6 +1089,7 @@ function draw() {
     let cls = 'th', size = 22, label = '', big = false, side = 'right';
     if (isS || isE) { cls += isS ? ' start' : ' end'; size = 28; big = true; label = short(c) + (isS && isE ? ' · start & finish' : ''); }
     else if (m === 'plan' && !pe) cls += ' dim';
+    else if (m === 'end' && tree(S.start).dist[c] === undefined) { cls += ' dim'; side = room(t, short(c), 12, false, 2); label = side ? short(c) : ''; }
     else { side = room(t, short(c), 12, false, 2); label = side ? short(c) : ''; }
     const g = isS ? 'S' : isE ? 'F' : 'P';
     const html = (popFor === c ? '<span class="halo"></span>' : '') + '<span class="' + cls + '">' + g + '</span>' + (label ? '<span class="lbl' + (big ? ' big' : '') + (side && side !== 'right' ? ' ' + side : '') + '">' + esc(label) + '</span>' : '');
@@ -1117,8 +1128,18 @@ map.on('movestart', hidePop);
 // ---------------------------------------------------------------- clicking places
 function clickPlace(c) {
   if (P[c].k === 'camp' && mode() === 'plan') return S.nights.includes(c) ? showPop(c) : addNight(c);
-  if (P[c].k === 'th' && pickEnd()) return finish(c);      // nights are planned: a trailhead is where you walk out
+  if (P[c].k === 'th' && mode() === 'end') return setEnd(c);   // the exit trailhead: shows the suggested way and the campsites on it
+  if (P[c].k === 'th' && pickEnd()) return finish(c);      // nights are planned: clicking the exit makes the last one your last night
   showPop(c);
+}
+function setEnd(c) {
+  if (c !== S.start && tree(S.start).dist[c] === undefined) return toast('No trail connects ' + short(S.start) + ' to ' + short(c) + '.');
+  commit(Object.assign({}, S, {end: c, nights: [], done: false}), 'Finish: ' + short(c) + (c === S.start ? ' (loop)' : ''));
+  frame();
+}
+function todoTip(d) {                         // the dotted way you haven't planned yet
+  if (!S.nights.length) return 'Suggested way · ' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + '<span>Campsites on it have a dark ring. Click one for night 1.</span>';
+  return 'Not planned yet<span>' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + ' · click ' + esc(short(S.end)) + ' to make this your last night</span>';
 }
 function addNight(c) {
   const last = S.nights.length ? S.nights[S.nights.length - 1] : S.start;
@@ -1126,8 +1147,9 @@ function addNight(c) {
   if (APP && AVD.data && !AVD.data.camps[c]) return toast(P[c].n + ' isn’t a campsite you can get a permit for.');
   const shut = APP && Object.keys(AVD.closedNodes).length ? ' that’s open (NPS closures: ' + closedWhy() + ')' : '';
   if (!leg(last, c)) return toast('No trail' + shut + ' connects ' + short(last) + ' to ' + P[c].n + '.');
-  const keepEnd = !!S.end && !!leg(c, S.end);              // finished already: the new night goes before the walk out
-  commit(Object.assign({}, S, {nights: S.nights.concat([c]), end: keepEnd ? S.end : '', done: keepEnd}), 'Night ' + (S.nights.length + 1) + ' · ' + P[c].n);
+  const out = !!leg(c, S.end);                             // finished already: the new night goes before the walk out
+  commit(Object.assign({}, S, {nights: S.nights.concat([c]), done: !!S.done && out}), 'Night ' + (S.nights.length + 1) + ' · ' + P[c].n);
+  if (!out) toast('No trail from ' + P[c].n + ' to your finish, ' + short(S.end) + '. Add another night, or pick a different finish.', true);
   if (APP && AVD.data) { const a = nightAv(S.nights.length - 1); if (a) toast('Night ' + S.nights.length + ' · ' + P[c].n + ' · ' + dlabel(a.d) + ': ' + nightWords(a.l, a.d, c), true); }
   const i = S.nights.length - 1, d = days()[i];
   if (d && routes(d.a, d.b).length > 1) openRoutes(i, true, true);
@@ -1149,10 +1171,11 @@ function showPop(c) {
     const d = S.start && S.start !== c ? tree(S.start).dist[c] : undefined;
     h = '<h3>' + esc(p.n) + '</h3><p>' + (p.e ? fmt(p.e) + ' ft · ' : '') + 'Trailhead' + (d !== undefined ? ' · ' + mi(d) + ' trail mi from ' + esc(short(S.start)) : '') + '</p><div class="acts">';
     if (m === 'start') h += '<button class="btn" data-a="start">Start here</button>';
-    else if (!S.nights.length) h += c === S.start ? '<button class="btn ghost" data-a="clearstart">Pick a different start</button>' : '<button class="btn ghost" data-a="start">Start here instead</button>';
+    else if (c === S.end && !S.nights.length) h += '<button class="btn ghost" data-a="clearend">Pick a different finish</button>' + (c === S.start ? '<button class="btn ghost" data-a="clearstart">Pick a different start</button>' : '');
     else {
-      if (c !== S.end) h += '<button class="btn' + (S.end ? ' ghost' : '') + '" data-a="end">' + (S.end ? 'Finish here instead' : 'Finish here') + '</button>';
+      if (c !== S.end || pickEnd()) h += '<button class="btn' + (c === S.end ? '' : ' ghost') + '" data-a="end">' + (c === S.end ? 'Finish here' : 'Finish here instead') + '</button>';
       if (c !== S.start) h += '<button class="btn ghost" data-a="start">Start here instead</button>';
+      else if (!S.nights.length) h += '<button class="btn ghost" data-a="clearstart">Pick a different start</button>';
     }
     h += '</div>';
   } else {
@@ -1175,11 +1198,13 @@ $('pop').addEventListener('click', e => {
   const a = b.dataset.a, c = popFor;
   if (a === 'start') {
     const keep = S.nights.length > 0 && S.nights.every((x, i) => leg(i ? S.nights[i - 1] : c, x));
-    const end = keep && S.end ? S.end : '';
-    commit({start: c, end, nights: keep ? S.nights : [], r: S.r, done: !!end}, 'Start: ' + short(c));
+    const from = keep ? S.nights[S.nights.length - 1] : c;
+    const end = S.end && S.end !== S.start && (from === c ? tree(c).dist[S.end] !== undefined : !!leg(from, S.end)) ? S.end : '';
+    commit({start: c, end, nights: end && keep ? S.nights : [], r: S.r, done: !!end && keep && !!S.done}, 'Start: ' + short(c));
     frame();
-  } else if (a === 'end') { hidePop(); finish(c); }
+  } else if (a === 'end') { hidePop(); if (S.nights.length) finish(c); else setEnd(c); }
   else if (a === 'clearstart') { commit({start: '', end: '', nights: []}); frame(); }
+  else if (a === 'clearend') { commit(Object.assign({}, S, {end: '', nights: [], done: false})); frame(); }
   else if (a === 'remove') { const i = S.nights.lastIndexOf(c); commit(Object.assign({}, S, {nights: S.nights.filter((x, j) => j !== i)}), 'Removed ' + P[c].n); }
   else if (a === 'again') { const i = S.nights.lastIndexOf(c), n = S.nights.slice(); n.splice(i + 1, 0, c); commit(Object.assign({}, S, {nights: n}), 'Rest day at ' + P[c].n); }
 });
@@ -1205,13 +1230,26 @@ function showTip(c) {
   }
   if (p.k === 'th' && pickEnd()) {
     const last = S.nights[S.nights.length - 1], l = leg(last, c), n = S.nights.length;
-    const h = '<b class="tn">' + esc(p.n) + '</b>' + (l ? '<div class="tm"><b' + (l.mi > MAXDAY ? ' class="long"' : '') + '>' + mi(l.mi) + ' mi</b><em>' + updn(l.up, l.dn) + ' ft</em></div><span>Click to finish here' + (c === S.start ? ' (loop)' : '') + '</span>' : '<span>No trail from ' + esc(short(last)) + '</span>');
+    const h = '<b class="tn">' + esc(p.n) + '</b>' + (l ? '<div class="tm"><b' + (l.mi > MAXDAY ? ' class="long"' : '') + '>' + mi(l.mi) + ' mi</b><em>' + updn(l.up, l.dn) + ' ft</em></div><span>' + (c === S.end ? 'Click to finish here: ' + esc(P[last].n) + ' is your last night' : 'Click to finish here instead') + '</span>' : '<span>No trail from ' + esc(short(last)) + '</span>');
     tipAt(pt.x + 16, pt.y - 22, h, true);
     preview.clearLayers();
     if (l && l.pts.length > 1) {
       const ln = l.pts.map(ll);
       L.polyline(ln, {color: '#fff', weight: 9, opacity: .9, lineCap: 'round', interactive: false}).addTo(preview);
       L.polyline(ln, {color: dayColor(n), weight: 4.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(preview);
+    }
+    return;
+  }
+  if (p.k === 'th' && m === 'end') {
+    const l = c === S.start ? null : leg(S.start, c), d = tree(S.start).dist[c];
+    const h = '<b class="tn">' + esc(p.n) + '</b>' + (c === S.start ? '<span>Your start · click to finish here too (a loop)</span>' : d === undefined ? '<span>No trail from ' + esc(short(S.start)) + '</span>' :
+      '<div class="tm"><b>' + mi(l ? l.mi : d) + ' mi</b>' + (l ? '<em>' + updn(l.up, l.dn) + ' ft</em>' : '') + '</div><span>Click to finish here</span>');
+    tipAt(pt.x + 16, pt.y - 22, h, true);
+    preview.clearLayers();
+    if (l && l.pts.length > 1) {
+      const ln = l.pts.map(ll);
+      L.polyline(ln, {color: '#fff', weight: 9, opacity: .9, lineCap: 'round', interactive: false}).addTo(preview);
+      L.polyline(ln, {color: TODO, weight: 4.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(preview);
     }
     return;
   }
@@ -1449,6 +1487,7 @@ function hl(name, ql) {
 function resInfo(c) {
   const p = P[c], m = mode();
   if (p.k === 'th') {
+    if (m === 'end' && c !== S.start) { const d = tree(S.start).dist[c]; return d === undefined ? ['No trail from ' + short(S.start), true] : [mi(d) + ' trail mi from ' + short(S.start) + ' · finish here', false]; }
     if (pickEnd()) { const last = S.nights[S.nights.length - 1], l = leg(last, c); return l ? [mi(l.mi) + ' mi from ' + short(last) + ' · finish here', false] : ['No trail from ' + short(last), true]; }
     return ['Trailhead' + (p.e ? ' · ' + fmt(p.e) + ' ft' : '') + (c === S.start ? ' · your start' : c === S.end ? ' · your finish' : ''), false];
   }
@@ -1898,7 +1937,7 @@ function renderBar() {
   } else {
     h += plain + ph('camps', IC.plus, m === 'plan' ? 'Click a campsite' : 'Campsites', m === 'plan') + plain;
   }
-  h += S.end ? chip('e', 'F', '#1D241B', short(S.end)) : ph('end', 'F', 'Finish', pickEnd());
+  h += S.end ? chip('e', 'F', '#1D241B', short(S.end)) : ph('end', 'F', m === 'end' ? 'Choose a finish' : 'Finish', m === 'end');
   $('chips').innerHTML = h;
   const sum = $('sum');
   if (m === 'plan') {
@@ -1926,10 +1965,11 @@ function renderGuide() {
   const dots = k => '<span class="dots" aria-hidden="true">' + [0, 1, 2].map(i => '<i class="' + (i < k ? 'done' : i === k ? 'cur' : '') + '"></i>').join('') + '</span>';
   let h = '';
   if (m === 'start') h = dots(0) + '<span class="gt"><b>Step 1 of 3 · Choose a starting trailhead</b><span>Click a trailhead on the map, <button type="button" class="gk" data-g="search">search</button>, or <button type="button" class="gk" data-g="ideas">' + (APP ? 'pick a trip that works for your dates' : 'browse recommended trips') + '</button>.</span></span>';
-  else if (n === 0) h = dots(1) + '<span class="gt"><b>Step 2 of 3 · Add a campsite for each night</b><span>' + (APP ? 'Colours show each campsite’s permit for night 1' + (EXD !== null ? ', ' + dlabel(EXD) : '') + '. Hover for miles and climb; click to camp there.' : 'Hover a campsite to see its miles and climb; click it to make it night 1.') + '</span></span><button type="button" class="gl" data-g="back">Change start</button>';
-  else if (pickEnd()) h = dots(2) + '<span class="gt"><b>Step 3 of 3 · Add night ' + (n + 1) + ', or click a trailhead to finish</b><span>' + esc(short(S.start)) + ' again makes it a loop.</span></span>';
+  else if (m === 'end') h = dots(1) + '<span class="gt"><b>Step 2 of 3 · Choose where you’ll finish</b><span>Click the trailhead you’ll walk out at, or ' + esc(short(S.start)) + ' again for a loop.</span></span><button type="button" class="gl" data-g="back">Change start</button>';
+  else if (n === 0) h = dots(2) + '<span class="gt"><b>Step 3 of 3 · Add a campsite for each night</b><span>' + (S.end !== S.start ? 'The dotted line is the suggested way; campsites on it have a dark ring. ' : '') + (APP ? 'Colours show each campsite’s permit for night 1' + (EXD !== null ? ', ' + dlabel(EXD) : '') + '. Click one to camp there.' : 'Click one to make it night 1.') + '</span></span><button type="button" class="gl" data-g="backend">Change finish</button>';
+  else if (pickEnd()) h = dots(2) + '<span class="gt"><b>Add night ' + (n + 1) + ', or click ' + esc(short(S.end)) + ' to finish</b><span>Clicking ' + esc(short(S.end)) + ' makes ' + esc(P[S.nights[n - 1]].n) + ' your last night.</span></span>';
   const ask = false;
-  const fin = APP && m === 'plan' && n > 0 && !!S.end;
+  const fin = APP && m === 'plan' && n > 0 && !!S.done;
   if (fin) h = doneCard();
   const show = !!h && (ask || fin || !RT.card);
   if (h) h += '<button type="button" class="gx" data-g="tuck" aria-label="Hide" title="Hide">' + IC.up + '</button>';
@@ -1949,6 +1989,7 @@ $('guide').addEventListener('click', e => {
   if (a === 'search') openSearch(true);
   if (a === 'ideas') openTrips(true);
   if (a === 'back') { commit({start: '', end: '', nights: []}); frame(); }
+  if (a === 'backend') { commit(Object.assign({}, S, {end: '', nights: [], done: false})); frame(); }
   if (a === 'tuck') tuck(true);
   if (a === 'dates') openDates(!DT.on);
 });
@@ -1958,7 +1999,7 @@ $('chips').addEventListener('click', e => {
   if (x) {
     const k = x.dataset.x;
     if (k === 's') commit({start: '', end: '', nights: []}, 'Cleared the trip');
-    else if (k === 'e') commit(Object.assign({}, S, {end: '', nights: []}), 'Pick a new finish');
+    else if (k === 'e') commit(Object.assign({}, S, {end: '', nights: [], done: false}), 'Pick a new finish');
     else { const i = +k.slice(1); commit(Object.assign({}, S, {nights: S.nights.filter((c, j) => j !== i)}), 'Removed night ' + (i + 1)); }
     if (k === 's' || k === 'e') frame();
     return;
@@ -1979,7 +2020,7 @@ $('chips').addEventListener('mouseover', e => {
   hiDay = i; draw();
   const ds = days(), d = ds[i], r = lg.getBoundingClientRect();
   if (!d || RT.card) return;
-  if (!planned(i)) { tipAt(r.left, r.bottom + 8, 'Not planned yet<span>' + mi(d.mi) + ' mi to ' + esc(short(d.b)) + ' if this is your last night</span>'); return; }
+  if (!planned(i)) { tipAt(r.left, r.bottom + 8, todoTip(d)); return; }
   const n = d.rest || d.broken ? 0 : routes(d.a, d.b).length, bt = d.rest || d.broken ? {day: -1} : backtrack(i, d, ds);
   tipAt(r.left, r.bottom + 8, 'Day ' + (i + 1) + ' · ' + esc(short(d.a)) + ' → ' + esc(d.rest ? 'rest day' : short(d.b)) + '<span>' +
     (d.broken ? 'No trail connects these' : d.rest ? 'Stay put' : esc(d.trails.join(', ')) + (bt.day >= 0 ? ' · retraces day ' + (bt.day + 1) + ' for ' + mi(bt.mi) + ' mi' : '') + (d.off ? ' · dashed part has no trail line on the map' : '') +

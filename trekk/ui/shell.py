@@ -71,12 +71,15 @@ input[type=tel],input[type=email],input[type=text]{{font-size:16px!important}}
   .has-aside #t-sugg-list:has(>.t-opt){{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:0!important}}
   .has-aside .t-opt{{position:relative;flex-direction:column;align-items:flex-start!important;gap:14px!important;padding:20px!important;border-radius:20px;background:#FFFDF8!important;border:1.5px solid #E3DCCF!important;box-sizing:border-box}}
   .has-aside .t-opt.t-on{{background:#E8EEDC!important;border:2px solid #2F5E1D!important}}
+  .has-aside .t-opt.t-off{{background:#F1EDE5!important;border:1.5px dashed #D5CCBC!important}}
   .has-aside .t-opt>:nth-child(3){{position:absolute;top:14px;right:14px}}
   .has-aside .t-months{{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
   .has-aside .t-cal{{max-width:520px}}
   .has-aside .t-first{{padding-top:40px!important}}
   .t-app.has-aside ~ .t-qf{{background:#F6F3EC!important;border-top:1px solid #E3DCCF!important;padding-left:0!important;padding-right:0!important}}
 }}
+.t-opt.t-off{{cursor:default!important;opacity:.62}}
+.t-opt.t-off:hover{{transform:none}}
 .t-sg-none{{padding:10px 2px;font:500 13.5px/1.45 {BODY};color:#5B4134}}
 """
 

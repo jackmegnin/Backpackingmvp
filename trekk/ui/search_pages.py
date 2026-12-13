@@ -518,9 +518,11 @@ def where(q, text='', net=None, trailheads=(), camps=(), pick=''):
     n_camps = sum(1 for c in camps if net is not None and (net.places.get(c) or {}).get('bookable_division_ids'))
     gc_row = list_row('canyon', OCHRE_BG, OCHRE_INK, 'Grand Canyon National Park', f'{n_camps} campsites · {len(trailheads)} trailheads',
                       U('/where', _wq(q)), CHECK if q.where == 'gc' else '', attrs=f' class="t-opt{" t-on" if q.where == "gc" else ""}"')
-    any_row = list_row('compass', SAGE_BG, FOREST, 'Anywhere', 'Every trip with open campsites',
-                       U('/where', _r(q, where='', start='', finish='', stay=())), CHECK if q.where != 'gc' and not q.chips else '',
-                       attrs=f' class="t-opt{" t-on" if q.where != "gc" and not q.chips else ""}"')
+    # test version: Grand Canyon is the only park, so "Anywhere" is shown but can't be picked yet
+    soon = (f'<span style="flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: {SUNK}; color: {INK3}; '
+            f'font: 700 11.5px {BODY}; display: inline-flex; align-items: center; white-space: nowrap">Coming soon</span>')
+    any_row = list_row('compass', SUNK, INK3, 'Anywhere', 'Every trip with open campsites', None, soon,
+                       attrs=' class="t-opt t-off" disabled aria-disabled="true"')
     map_row = list_row('map', SKY_BG, SKY_INK, 'Browse on a map', 'Every trailhead and campsite',
                        U('/plan', q if q.group is not None else _r(q, group=2)), CHEV, attrs=' class="t-opt"')
     if text:
@@ -535,12 +537,13 @@ def where(q, text='', net=None, trailheads=(), camps=(), pick=''):
         rest = ''
     else:
         lab = label('Suggested')
-        rows = any_row + gc_row + map_row
+        rows = gc_row + map_row + any_row
         listing = f'<div id="t-sugg-list" style="display: flex; flex-direction: column; margin-top: -6px">{rows}</div>'
         rest = ''
     choice = th_choice(q, net, pick) if net is not None and pick in (net.trailheads or {}) else ''
     data = json.dumps([{k: it[k] for k in ('k', 't', 's', 'h', 'w', 'o')} for it in items]).replace('</', '<\\/')
-    inner = (f'{search}{choice}{picks_block(q, net) if net is not None else ""}{lab}{listing}{rest}'
+    test = caption('This is an early test version, so Grand Canyon is the only national park for now.')
+    inner = (f'{test}{search}{choice}{picks_block(q, net) if net is not None else ""}{lab}{listing}{rest}'
              f'<script type="application/json" id="t-sugg">{data}</script>')
     stack = f"{card('Where?', inner)}{row_when(q)}{row_who(q)}"
     return screen('TREKK · Where', stack, qfooter(None, when_href(q)), header(), questions=True, q=q, step=0)
@@ -732,18 +735,14 @@ def length_range(q):
     return screen('TREKK · Time on trail, flexible', stack, qfooter(when_href(q), who_href(q)), header(), questions=True, q=q, step=2)
 
 
-def experience_question(q):
-    """Optional: first Grand Canyon backpacking trip? Good first trips move to the top; nothing is hidden."""
-    opts = (('new', 'Yes, first time'), ('gc', "No, I've been"))
-    pills = ''.join(
-        f'<a href="{U("/who", _r(q, exp="" if q.exp == k else k))}" role="radio" aria-checked="{"true" if q.exp == k else "false"}" '
-        f'style="flex: 1 1 0; min-width: 0; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; box-sizing: border-box; '
-        f'font: {"700" if q.exp == k else "600"} 14.5px {BODY}; color: {INK}; border: {"2px solid " + FOREST if q.exp == k else "1.5px solid " + LINE2}; background: {SAGE_BG if q.exp == k else SURF}">{t}</a>'
-        for k, t in opts)
-    sub = 'Good first trips show at the top. Nothing is hidden.' if q.exp == 'new' else 'Optional. Tap again to clear.'
-    return (f'<div style="height: 1px; background: {LINE}; margin: 0 -20px"></div>'
-            f'<div style="display: flex; flex-direction: column; gap: 8px"><div style="font: 700 16px {BODY}">First time backpacking the Grand Canyon?</div>'
-            f'<div role="radiogroup" style="display: flex; gap: 6px">{pills}</div>{caption(sub)}</div>')
+def experience_warning():
+    """The NPS / Recreation.gov advice on Grand Canyon experience, up front (it used to be a question)."""
+    return (f'<div role="note" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: {OCHRE_BG}; color: {INK}">'
+            f'{ic("info", 18, OCHRE_INK, 2.3)}<div style="display: flex; flex-direction: column; gap: 3px">'
+            f'<span style="font: 700 14px/1.35 {BODY}">Best if you’ve hiked the Grand Canyon before</span>'
+            f'<span style="font: 500 13px/1.45 {BODY}; color: {INK2}">Outside the Bright Angel and Kaibab trails, the NPS recommends previous canyon experience: '
+            f'trails aren’t maintained, water is scarce, some trailheads are on dirt roads, and the climb out is long and steep. '
+            f'First time? Stick to Bright Angel and South Kaibab.</span></div></div>')
 
 
 def who(q, share_url):
@@ -756,8 +755,7 @@ def who(q, share_url):
     plus = U('/who', _r(q, group=g + 1)) if g < 11 else None
     sub = None
     tip = '' if g <= 6 else note('info', '7 to 11 people book a large-group site. 11 is the most on one permit.')
-    exp = experience_question(q)
-    inner = f'{stepper("Group size", g, sub, minus, plus)}{tip}{exp}{invite}'
+    inner = f'{experience_warning()}{stepper("Group size", g, sub, minus, plus)}{tip}{invite}'
     stack = row_where(q) + row_when(q) + (row_length(q) if q.when != 'exact' else '') + card('Who’s going?', inner)
     return screen('TREKK · Who', stack, qfooter(when_href(q) if q.when == 'exact' else length_href(q), search_href=U('/plan', q)), header(), questions=True, q=q, step=3)
 

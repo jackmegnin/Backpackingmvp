@@ -92,7 +92,8 @@ class Query:
         av = "all" if av in ("all", "watch") else "watchonly" if av == "watchonly" else "open"
         st, fi = th(g("st")), th(g("fi"))
         return cls(
-            where="gc" if g("w") == "gc" or st or fi or stay else "",
+            where="gc",                                  # test version: Grand Canyon is the only park
+
             when=when, months=months,
             date_from=_date(g("f")), date_until=_date(g("u")), date_in=_date(g("i")), date_out=_date(g("o")),
             length=length, nights=_int(g("n"), 1, MAX_NIGHTS, 3), nmin=nmin, nmax=nmax,

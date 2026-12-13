@@ -1,3 +1,17 @@
+# TREKK v7.1: test version polish
+
+- **Where:** Grand Canyon is picked for you. "Anywhere" is greyed out (Coming soon), and a line under the heading
+  says this is an early test version, so Grand Canyon is the only national park for now.
+- **Who:** the "First time backpacking the Grand Canyon?" question is gone (nothing is filtered by it any more).
+  In its place, a short note with the NPS advice: outside the Bright Angel and Kaibab trails, previous canyon
+  experience is recommended (unmaintained trails, scarce water, dirt-road trailheads, a long steep climb out).
+- **Map:** back to start trailhead → exit trailhead → campsites. Choosing the exit shows the suggested way as a dotted
+  line, with the campsites on it ringed. Add a campsite for each night; clicking the exit trailhead makes the last
+  one your last night (no "last night?" question). Your start again makes a loop.
+- **Booking steps:** start with "TREKK can’t book permits for you, so follow these steps:".
+
+---
+
 # TREKK v7: one trip page, faster alerts, ready to host
 
 ## Map
